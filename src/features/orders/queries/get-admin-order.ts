@@ -44,6 +44,7 @@ import {
   carrierAccounts,
   isParcelStage,
   pickupDirectoryFor,
+  streetSearchTerm,
   waybillServiceFor,
   type CarrierAccount,
   type ParcelStage,
@@ -139,6 +140,10 @@ export type AdminWaybillView = SenderChoices & {
   readonly isCourier: boolean
   // The street as the buyer typed it at checkout, for a courier order.
   readonly buyerAddress: string | null
+  // The buyer's city and street as searches, so the form opens already
+  // looking for them; null when there is nothing to look for.
+  readonly buyerCitySearch: string | null
+  readonly buyerStreetSearch: string | null
   readonly canRemove: boolean
   // The lines' total; zero when the products carry no weight yet.
   readonly weightGrams: number
@@ -317,6 +322,10 @@ async function waybillViewOf(
     buyerPointLabel: isQuickOrder(order.pickupPointRef) ? null : order.pickupPointLabel,
     isCourier: isCourierOrder(order),
     buyerAddress: isCourierOrder(order) ? typedAddress(order.shippingAddress) : null,
+    buyerCitySearch: isCourierOrder(order) ? order.shippingAddress.city.trim() || null : null,
+    buyerStreetSearch: isCourierOrder(order)
+      ? streetSearchTerm(order.shippingAddress.line1) || null
+      : null,
   }
 }
 

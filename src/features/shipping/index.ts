@@ -6,7 +6,9 @@ export type {
   PickupQuery,
   Settlement,
   Street,
+  StreetCandidate,
 } from '@/features/shipping/model/pickup-directory'
+export { streetSearchTerm } from '@/features/shipping/model/street-match'
 export { pickupDirectoryFor } from '@/features/shipping/services/pickup-directories'
 export {
   syncNovaPostDirectory,

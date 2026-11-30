@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react'
 import {
   findAdminPickupPointsAction,
   findAdminSettlementsAction,
@@ -173,22 +173,26 @@ export function AdminPointPicker({ parcelWeightGrams, choice, onChoose }: AdminP
   )
 }
 
-export function CitySearch({ onChoose }: { readonly onChoose: (settlement: Settlement) => void }) {
-  const [search, setSearch] = useState('')
+type CitySearchProps = {
+  readonly onChoose: (settlement: Settlement) => void
+  // What the buyer typed, searched as soon as the field opens.
+  readonly initialSearch?: string | null
+}
+
+export function CitySearch({ onChoose, initialSearch = null }: CitySearchProps) {
+  const [search, setSearch] = useState(initialSearch ?? '')
   const [settlements, setSettlements] = useState<readonly Settlement[]>([])
   const [notice, setNotice] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const beginRequest = useLatestRequest()
 
-  useEffect(() => {
-    return () => {
-      if (timer.current) clearTimeout(timer.current)
-    }
-  }, [])
-
   function searchCities(value: string) {
     setSearch(value)
+    requestCities(value)
+  }
+
+  function requestCities(value: string) {
     if (timer.current) clearTimeout(timer.current)
     const isLatest = beginRequest()
     if (value.trim().length < MIN_SEARCH_LENGTH) {
@@ -211,6 +215,17 @@ export function CitySearch({ onChoose }: { readonly onChoose: (settlement: Settl
       })
     }, SEARCH_DEBOUNCE_MS)
   }
+
+  const searchOnOpen = useEffectEvent(() => {
+    if (initialSearch) requestCities(initialSearch)
+  })
+
+  useEffect(() => {
+    searchOnOpen()
+    return () => {
+      if (timer.current) clearTimeout(timer.current)
+    }
+  }, [])
 
   return (
     <div className="grid gap-2">

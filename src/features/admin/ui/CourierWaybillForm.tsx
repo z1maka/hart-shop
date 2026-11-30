@@ -1,10 +1,11 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react'
 import {
   findAdminStreetsAction,
   issueCourierWaybillAction,
+  resolveAdminStreetAction,
 } from '@/features/admin/actions/order-actions'
 import {
   Chosen,
@@ -33,7 +34,7 @@ import {
   type Notice,
 } from '@/features/admin/ui/waybill-form-parts'
 import type { AdminWaybillView } from '@/features/orders'
-import type { Settlement, Street } from '@/features/shipping'
+import type { Settlement, Street, StreetCandidate } from '@/features/shipping'
 import { Button } from '@/components/ui/Button'
 import { inputClassName } from '@/components/ui/Field'
 import { isUaPhoneComplete, maskUaPhone, UaPhoneField } from '@/components/ui/UaPhoneField'
@@ -51,6 +52,7 @@ type CourierWaybillFormProps = {
 
 // A courier order's waybill: the buyer typed the address as free text, so
 // the admin confirms it against the carrier's own city and street directory.
+// The form opens already searching for what the buyer typed.
 export function CourierWaybillForm({ orderId, waybill }: CourierWaybillFormProps) {
   const router = useRouter()
   const [firstName, setFirstName] = useState(waybill.recipient.firstName)
@@ -118,8 +120,8 @@ export function CourierWaybillForm({ orderId, waybill }: CourierWaybillFormProps
         onChoose={setSenderId}
       />
       <p className="text-[12.5px] leading-relaxed text-muted">
-        Курьер на адрес. Покупатель указал: «{waybill.buyerAddress ?? '—'}». Найдите город и улицу в
-        справочнике Новой Почты.
+        Курьер на адрес. Покупатель указал: «{waybill.buyerAddress ?? '—'}». Выберите город и улицу
+        из подсказок — улицу можно писать как угодно, хоть старым названием.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
@@ -145,10 +147,15 @@ export function CourierWaybillForm({ orderId, waybill }: CourierWaybillFormProps
           }}
         />
       ) : (
-        <CitySearch onChoose={setSettlement} />
+        <CitySearch onChoose={setSettlement} initialSearch={waybill.buyerCitySearch} />
       )}
       {settlement ? (
-        <StreetField settlementRef={settlement.ref} street={street} onChoose={setStreet} />
+        <StreetField
+          settlement={settlement}
+          initialSearch={waybill.buyerStreetSearch}
+          street={street}
+          onChoose={setStreet}
+        />
       ) : null}
       <div className="grid grid-cols-2 gap-3">
         <TextField label="Дом" value={house} maxLength={HOUSE_MAX_LENGTH} onChange={setHouse} />
@@ -183,40 +190,43 @@ export function CourierWaybillForm({ orderId, waybill }: CourierWaybillFormProps
 }
 
 type StreetFieldProps = {
-  readonly settlementRef: string
+  readonly settlement: Settlement
+  readonly initialSearch: string | null
   readonly street: Street | null
   readonly onChoose: (street: Street | null) => void
 }
 
-function StreetField({ settlementRef, street, onChoose }: StreetFieldProps) {
-  const [search, setSearch] = useState('')
-  const [streets, setStreets] = useState<readonly Street[]>([])
+const NOT_IN_COURIER_DIRECTORY =
+  'Этой улицы нет в справочнике адресной доставки Новой Почты. Создайте ТТН в кабинете Новой Почты и впишите номер в поле ТТН заказа.'
+
+// Typed any way — with «вул.», the house number, the words in another order
+// or the old name: the carrier's settlement directory finds the street, and
+// the pick is checked against the directory a waybill's address uses.
+function StreetField({ settlement, initialSearch, street, onChoose }: StreetFieldProps) {
+  const [search, setSearch] = useState(initialSearch ?? '')
+  const [streets, setStreets] = useState<readonly StreetCandidate[]>([])
   const [notice, setNotice] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const beginRequest = useLatestRequest()
-
-  useEffect(() => {
-    return () => {
-      if (timer.current) clearTimeout(timer.current)
-    }
-  }, [])
-
+  const { addressRef } = settlement
   function searchStreets(value: string) {
     setSearch(value)
+    requestStreets(value)
+  }
+
+  function requestStreets(value: string) {
     if (timer.current) clearTimeout(timer.current)
     const isLatest = beginRequest()
-    if (value.trim().length < MIN_STREET_SEARCH_LENGTH) {
+    if (!addressRef || value.trim().length < MIN_STREET_SEARCH_LENGTH) {
       setStreets([])
-      setNotice(null)
+      setNotice(addressRef ? null : NOT_IN_COURIER_DIRECTORY)
       return
     }
 
     timer.current = setTimeout(() => {
       startTransition(async () => {
-        const result = await findAdminStreetsAction({ settlementRef, search: value }).catch(
-          () => null,
-        )
+        const result = await findAdminStreetsAction({ addressRef, search: value }).catch(() => null)
         if (!isLatest()) return
         if (!result?.ok) {
           setNotice(result ? errorText(result.error) : 'Нет ответа от сервера.')
@@ -229,6 +239,37 @@ function StreetField({ settlementRef, street, onChoose }: StreetFieldProps) {
     }, SEARCH_DEBOUNCE_MS)
   }
 
+  function pick(candidate: StreetCandidate) {
+    const isLatest = beginRequest()
+    setNotice(null)
+    startTransition(async () => {
+      const result = await resolveAdminStreetAction({ cityRef: settlement.ref, candidate }).catch(
+        () => null,
+      )
+      if (!isLatest()) return
+      if (!result?.ok) {
+        setNotice(result ? errorText(result.error) : 'Нет ответа от сервера.')
+        return
+      }
+      if (!result.data) {
+        setNotice(NOT_IN_COURIER_DIRECTORY)
+        return
+      }
+      onChoose(result.data)
+    })
+  }
+
+  const searchOnOpen = useEffectEvent(() => {
+    if (initialSearch) requestStreets(initialSearch)
+  })
+
+  useEffect(() => {
+    searchOnOpen()
+    return () => {
+      if (timer.current) clearTimeout(timer.current)
+    }
+  }, [])
+
   if (street) return <Chosen label={street.name} onChange={() => onChoose(null)} />
 
   return (
@@ -236,16 +277,16 @@ function StreetField({ settlementRef, street, onChoose }: StreetFieldProps) {
       <SearchInput
         label="Улица"
         value={search}
-        placeholder="Название улицы"
+        placeholder="Как угодно: «Залізняка», «вул. Громова 12»"
         isBusy={isPending}
         onChange={searchStreets}
       />
       <Options
         entries={streets.map((entry) => ({
-          key: entry.ref,
+          key: entry.key,
           title: entry.name,
           hint: null,
-          onPick: () => onChoose(entry),
+          onPick: () => pick(entry),
         }))}
       />
       {notice && !isPending ? <p className="text-[12.5px] text-muted">{notice}</p> : null}

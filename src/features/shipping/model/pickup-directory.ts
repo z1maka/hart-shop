@@ -14,14 +14,29 @@ export type LocatedPickupPoint = PickupPoint & {
   readonly settlementRef: string
 }
 
+// A street a waybill can be addressed to: the courier directory's own id.
 export type Street = {
   readonly ref: string
   // With its type, as the label prints it: "вул. Хрещатик".
   readonly name: string
 }
 
+// A street as the settlement directory finds it — by any word of its name
+// or a former one — not yet one a waybill can name.
+export type StreetCandidate = {
+  readonly key: string
+  // With its type: "вул. Залізняка Максима (Громова)".
+  readonly name: string
+  readonly description: string
+  readonly typeLabel: string
+}
+
 export type Settlement = {
+  // The city as branches and waybills know it.
   readonly ref: string
+  // The same place in the settlement directory, where its streets are
+  // searched; null where the carrier keeps no such directory.
+  readonly addressRef: string | null
   readonly name: string
   readonly region: string | null
 }
@@ -52,6 +67,9 @@ export type PickupDirectory = {
   findPickupPoint(ref: string): Promise<LocatedPickupPoint | null>
   // Several at once; refs the directory does not know are simply missing.
   findPickupPointsByRefs(refs: readonly string[]): Promise<LocatedPickupPoint[]>
-  // For a courier to the door: streets of one settlement, by a typed part.
-  findStreets(settlementRef: string, search: string): Promise<Street[]>
+  // For a courier to the door: streets of one settlement, by any typed part.
+  findStreets(addressRef: string, search: string): Promise<StreetCandidate[]>
+  // The street a waybill can name for a found one; null when the courier
+  // directory has no single street of that name and type.
+  resolveStreet(cityRef: string, candidate: StreetCandidate): Promise<Street | null>
 }

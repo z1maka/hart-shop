@@ -30,6 +30,7 @@ import {
   type PickupPointsResult,
   type Settlement,
   type Street,
+  type StreetCandidate,
 } from '@/features/shipping'
 import { readAdminSession } from '@/features/admin/session-cookie'
 import { hryvniasToKopiykas } from '@/features/admin/model/product-form'
@@ -122,8 +123,18 @@ const CourierWaybillSchema = WaybillSchema.extend({
 })
 
 const StreetSearchSchema = z.object({
-  settlementRef: z.string().trim().min(1).max(DIRECTORY_REF_MAX_LENGTH),
+  addressRef: z.string().trim().min(1).max(DIRECTORY_REF_MAX_LENGTH),
   search: z.string().trim().max(SEARCH_MAX_LENGTH),
+})
+
+const StreetResolveSchema = z.object({
+  cityRef: z.string().trim().min(1).max(DIRECTORY_REF_MAX_LENGTH),
+  candidate: z.object({
+    key: z.string().trim().min(1).max(DIRECTORY_REF_MAX_LENGTH),
+    name: z.string().trim().min(1).max(SETTLEMENT_NAME_MAX_LENGTH),
+    description: z.string().trim().min(1).max(SETTLEMENT_NAME_MAX_LENGTH),
+    typeLabel: z.string().trim().max(SETTLEMENT_NAME_MAX_LENGTH),
+  }),
 })
 
 const PointSearchSchema = z.object({
@@ -405,7 +416,9 @@ export async function issueCourierWaybillAction(
   }
 }
 
-export async function findAdminStreetsAction(input: unknown): Promise<ActionResult<Street[]>> {
+export async function findAdminStreetsAction(
+  input: unknown,
+): Promise<ActionResult<StreetCandidate[]>> {
   const session = await readAdminSession()
   if (!session) return actionError('UNAUTHORIZED', 'Sign in again.')
 
@@ -414,7 +427,26 @@ export async function findAdminStreetsAction(input: unknown): Promise<ActionResu
 
   try {
     const directory = pickupDirectoryFor(DIRECTORY_CARRIER)
-    return actionOk(await directory.findStreets(parsed.data.settlementRef, parsed.data.search))
+    return actionOk(await directory.findStreets(parsed.data.addressRef, parsed.data.search))
+  } catch (error) {
+    return toActionError(error)
+  }
+}
+
+// The picked street as a waybill can name it; null when the carrier's
+// courier directory has no single street of that name and type.
+export async function resolveAdminStreetAction(
+  input: unknown,
+): Promise<ActionResult<Street | null>> {
+  const session = await readAdminSession()
+  if (!session) return actionError('UNAUTHORIZED', 'Sign in again.')
+
+  const parsed = StreetResolveSchema.safeParse(input)
+  if (!parsed.success) return actionError('VALIDATION_FAILED', 'street')
+
+  try {
+    const directory = pickupDirectoryFor(DIRECTORY_CARRIER)
+    return actionOk(await directory.resolveStreet(parsed.data.cityRef, parsed.data.candidate))
   } catch (error) {
     return toActionError(error)
   }

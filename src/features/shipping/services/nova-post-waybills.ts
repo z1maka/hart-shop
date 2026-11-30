@@ -167,7 +167,7 @@ export function novaPostWaybillsFor(cabinet: NovaPostCabinet | null): WaybillSer
     const data = await novaPoshtaCall('InternetDocument', 'save', {
       ...parcelProperties(request),
       ...senderProperties(sender),
-      ...(await destinationProperties(request.destination, recipient)),
+      ...(await destinationProperties(request.destination, recipient, apiKey)),
       Recipient: recipient.ref,
       ContactRecipient: recipient.contactRef,
       RecipientsPhone: request.recipient.phone,
@@ -292,10 +292,12 @@ async function saveRecipient(
 
 // Branch to branch for a point; branch to door for a street, where the
 // door is saved as an address of this recipient first — their waybill
-// takes an address ref, not a street and a number.
+// takes an address ref, not a street and a number. The address goes to the
+// cabinet the recipient was saved in: another cabinet does not know them.
 async function destinationProperties(
   destination: WaybillDestination,
   recipient: Recipient,
+  apiKey: string | undefined,
 ): Promise<NovaPoshtaProperties> {
   if (destination.kind === 'point') {
     const point = await pickupPointRepository.findByRef(Carrier.NovaPost, destination.pointRef)
@@ -307,12 +309,17 @@ async function destinationProperties(
     }
   }
 
-  const data = await novaPoshtaCall('Address', 'save', {
-    CounterpartyRef: recipient.ref,
-    StreetRef: destination.streetRef,
-    BuildingNumber: destination.house,
-    Flat: destination.flat ?? '',
-  })
+  const data = await novaPoshtaCall(
+    'Address',
+    'save',
+    {
+      CounterpartyRef: recipient.ref,
+      StreetRef: destination.streetRef,
+      BuildingNumber: destination.house,
+      Flat: destination.flat ?? '',
+    },
+    apiKey,
+  )
   const [address] = parseAnswer(SavedAddressSchema, data, 'Address.save')
   return {
     ServiceType: 'WarehouseDoors',
