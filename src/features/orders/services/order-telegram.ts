@@ -91,6 +91,15 @@ export const orderTelegram = {
     )
   },
 
+  // A list across orders has no order's log to land in, so this one throws
+  // and the scheduled run that sent it reports the failure.
+  async sendUnshippedOrders(html: string): Promise<boolean> {
+    if (!isTelegramConfigured(env.TELEGRAM_CHAT_ID)) return false
+
+    await sendTelegramMessage(html, env.TELEGRAM_CHAT_ID)
+    return true
+  },
+
   // The label follows its card, so the packer prints it from the chat.
   async sendWaybillLabel(label: {
     readonly orderId: string

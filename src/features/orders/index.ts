@@ -64,6 +64,13 @@ export { toUkrainianMsisdn } from '@/features/orders/model/phone'
 export { orderPackingService } from '@/features/orders/services/order-packing-service'
 export { orderReminderService } from '@/features/orders/services/order-reminder-service'
 export { reviewRequestService } from '@/features/orders/services/review-request-service'
+export { unshippedOrdersService } from '@/features/orders/services/unshipped-orders-service'
+export { UNSHIPPED_SHEET_PATH } from '@/features/orders/model/unshipped-orders'
+export {
+  getUnshippedSheet,
+  type UnshippedSheetRow,
+  type UnshippedSheetView,
+} from '@/features/orders/queries/get-unshipped-sheet'
 export {
   orderTrackingService,
   type TrackingReport,

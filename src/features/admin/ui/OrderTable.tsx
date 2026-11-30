@@ -16,6 +16,7 @@ import {
   returnStatsMonths,
   trafficWeeks,
   type StatusFilterCounts,
+  UNSHIPPED_SHEET_PATH,
 } from '@/features/orders'
 import { inputClassName } from '@/components/ui/Field'
 import { Button } from '@/components/ui/Button'
@@ -125,6 +126,9 @@ export async function OrderTable({ searchParams }: OrderTableProps) {
           <ReturnStatsDialog months={returnStatsMonths(new Date())} />
         ) : null}
         <TrafficStatsDialog weeks={trafficWeeks(new Date())} />
+        <Button variant="secondary" size="sm" asChild>
+          <Link href={UNSHIPPED_SHEET_PATH}>Не отправлены · PDF</Link>
+        </Button>
       </div>
 
       {total === 0 ? (
