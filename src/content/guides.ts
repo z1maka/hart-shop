@@ -838,3 +838,18 @@ export function guidesForCategory(categorySlug: string): readonly Guide[] {
       guide.categorySlug === categorySlug || guide.alsoInCategories?.includes(categorySlug),
   )
 }
+
+// A product page links the guides that name the product: the self-cooling
+// cover reaches the overheating guide, not just the guides index. A product
+// no guide names gets its category's lead guide; a category without guides
+// gets nothing.
+const PRODUCT_GUIDES_MAX = 3
+
+export function guidesForProduct(productSlug: string, categorySlug: string): readonly Guide[] {
+  const naming = GUIDES.filter((guide) =>
+    guide.products.some((product) => product.slug === productSlug),
+  )
+  if (naming.length > 0) return naming.slice(0, PRODUCT_GUIDES_MAX)
+
+  return guidesForCategory(categorySlug).slice(0, 1)
+}

@@ -29,6 +29,7 @@ import {
 import { getProductQuantityInCart } from '@/features/cart'
 import { AddToCartForm } from '@/features/cart/ui/AddToCartForm'
 import { FaqList } from '@/features/catalog/ui/FaqList'
+import { ProductGuideLinks } from '@/features/catalog/ui/ProductGuideLinks'
 import { ReadingBlocks } from '@/features/catalog/ui/ReadingBlocks'
 import { OWN_PRODUCTION_CATEGORY_SLUGS } from '@/config/catalog'
 import { CUSTOM_ORDER_HREF, type CustomOrderItemId } from '@/config/custom-order'
@@ -242,6 +243,10 @@ async function ProductDetail({
                   </div>
                   <div className="max-w-[62ch]">
                     <ReadingBlocks blocks={product.descriptionBlocks} headingLevel="h3" />
+                    <ProductGuideLinks
+                      productSlug={product.slug}
+                      categorySlug={product.categorySlug}
+                    />
                   </div>
                 </section>
               ) : null}
