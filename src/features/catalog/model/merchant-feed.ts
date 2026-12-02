@@ -3,6 +3,10 @@ import {
   FEED_APPAREL_AGE_GROUP,
   FEED_APPAREL_GENDER,
   FEED_DESCRIPTION_MAX_LENGTH,
+  FEED_DETAIL_EXCLUDED_SPEC_LABELS,
+  FEED_DETAIL_MAX_LENGTH,
+  FEED_DETAIL_SECTION_NAME,
+  FEED_DETAILS_MAX,
   FEED_EXCLUDED_IMAGE_KEYS,
   FEED_EXCLUDED_SLUGS,
   FEED_NO_PHOTO_VARIANT_SKUS,
@@ -37,7 +41,15 @@ export type FeedProduct = {
   // Google's taxonomy entry, the product's own or its category's.
   readonly googleCategory: GoogleCategory | null
   readonly material: string | null
+  readonly details: readonly FeedDetail[]
   readonly imageUrls: readonly string[]
+}
+
+// One row of the product page's spec table, as Merchant Center's product
+// detail carries it.
+export type FeedDetail = {
+  readonly name: string
+  readonly value: string
 }
 
 export type FeedVariant = {
@@ -68,6 +80,7 @@ export type FeedItem = {
   readonly productType: string
   readonly googleProductCategory: number | null
   readonly material: string | null
+  readonly details: readonly FeedDetail[]
   // Only for worn goods, where Google reads them.
   readonly gender: string | null
   readonly ageGroup: string | null
@@ -212,6 +225,7 @@ export function feedItemOf(
     productType: product.categoryName,
     googleProductCategory: product.googleCategory?.id ?? null,
     material: product.material,
+    details: product.details,
     gender: product.googleCategory?.isApparel ? FEED_APPAREL_GENDER : null,
     ageGroup: product.googleCategory?.isApparel ? FEED_APPAREL_AGE_GROUP : null,
   }
@@ -223,6 +237,17 @@ export function materialOf(specs: readonly { label: string; value: string }[]): 
   const value = specs.find((spec) => spec.label === FEED_MATERIAL_SPEC_LABEL)?.value.trim()
   if (!value) return null
   return value.slice(0, FEED_MATERIAL_MAX_LENGTH)
+}
+
+// The spec rows as product details. A row too long for Google's limit is
+// left out rather than cut, so no detail reads half a fact.
+export function productDetailsOf(specs: readonly { label: string; value: string }[]): FeedDetail[] {
+  return specs
+    .map((spec) => ({ name: spec.label.trim(), value: spec.value.trim() }))
+    .filter((detail) => detail.name !== '' && detail.value !== '')
+    .filter((detail) => !FEED_DETAIL_EXCLUDED_SPEC_LABELS.includes(detail.name))
+    .filter((detail) => detail.name.length + detail.value.length <= FEED_DETAIL_MAX_LENGTH)
+    .slice(0, FEED_DETAILS_MAX)
 }
 
 export function feedPrice(cents: number, currency: string): string {
@@ -277,9 +302,11 @@ function asSentence(text: string): string {
 
 // Meta matches pixel events to a catalogue item by its id: the cart and the
 // order report the variant's sku, so that is the item id there. The legacy
-// gla_ ids carry history only Merchant Center keeps.
+// gla_ ids carry history only Merchant Center keeps. Product details are
+// Google's nested attribute, which Meta's catalogue does not document, so
+// its live campaigns keep the item they were built on.
 export function metaCatalogItemOf(item: FeedItem, variantSku: string): FeedItem {
-  return { ...item, id: variantSku }
+  return { ...item, id: variantSku, details: [] }
 }
 
 export type FeedChannel = {
@@ -330,11 +357,22 @@ function itemXml(item: FeedItem): string {
       ? null
       : tag('g:google_product_category', String(item.googleProductCategory)),
     item.material ? tag('g:material', item.material) : null,
+    ...item.details.map(detailXml),
     item.gender ? tag('g:gender', item.gender) : null,
     item.ageGroup ? tag('g:age_group', item.ageGroup) : null,
   ].filter((line): line is string => line !== null)
 
   return `<item>\n${lines.join('\n')}\n</item>`
+}
+
+function detailXml(detail: FeedDetail): string {
+  return [
+    '<g:product_detail>',
+    tag('g:section_name', FEED_DETAIL_SECTION_NAME),
+    tag('g:attribute_name', detail.name),
+    tag('g:attribute_value', detail.value),
+    '</g:product_detail>',
+  ].join('\n')
 }
 
 function tag(name: string, value: string): string {

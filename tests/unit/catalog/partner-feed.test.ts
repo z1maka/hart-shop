@@ -37,6 +37,7 @@ const PRODUCT: FeedProduct = {
   categoryName: 'Антидронові накидки',
   googleCategory: null,
   material: 'Оксфорд',
+  details: [{ name: 'Розмір', value: '150 × 280 см' }],
   imageUrls: ['https://media.hart-shop.com/a.webp', 'https://media.hart-shop.com/b.webp'],
 }
 

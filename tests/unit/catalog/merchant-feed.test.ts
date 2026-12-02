@@ -11,6 +11,7 @@ import {
   metaCatalogItemOf,
   offerIdLookupOf,
   offerIdOf,
+  productDetailsOf,
   productIdCarrierOf,
   type FeedProduct,
   type FeedVariant,
@@ -30,8 +31,14 @@ const PRODUCT: FeedProduct = {
   categoryName: 'Анти-дронові накидки',
   googleCategory: null,
   material: null,
+  details: [],
   imageUrls: ['https://media.fox-armor.com.ua/a.webp', 'https://media.fox-armor.com.ua/b.webp'],
 }
+
+const SPEC_DETAILS = [
+  { name: 'Розмір', value: '150 × 280 см' },
+  { name: 'Безперервна робота', value: 'До 3 годин' },
+]
 
 const OLIVE: FeedVariant = {
   sku: 'FOX-UA-35635-V35640',
@@ -198,6 +205,13 @@ describe('metaCatalogItemOf', () => {
     expect(metaItem).toEqual({ ...item, id: 'FOX-UA-35635-V35640' })
     expect(metaItem.itemGroupId).toBe('FOX-UA-35635')
   })
+
+  it("leaves Google's product details out of Meta's catalogue", () => {
+    const item = feedItemOf({ ...PRODUCT, details: SPEC_DETAILS }, OLIVE, CONTEXT)
+
+    expect(item.details).toEqual(SPEC_DETAILS)
+    expect(metaCatalogItemOf(item, OLIVE.sku).details).toEqual([])
+  })
 })
 
 describe('feedItemOf', () => {
@@ -351,6 +365,69 @@ describe('merchantFeedXml', () => {
     expect(tentXml).toContain('<g:google_product_category>1034</g:google_product_category>')
     expect(tentXml).not.toContain('<g:gender>')
     expect(tentXml).not.toContain('<g:age_group>')
+  })
+
+  it('writes each spec row as a product detail with its own name and value', () => {
+    const item = feedItemOf({ ...PRODUCT, details: SPEC_DETAILS }, OLIVE, CONTEXT)
+    const xml = merchantFeedXml(
+      { title: 'FOX Armor', link: 'https://fox-armor.com.ua/', description: 'Shop' },
+      [item],
+    )
+
+    expect(xml.match(/<g:product_detail>/g)).toHaveLength(2)
+    expect(xml).toContain(
+      [
+        '<g:product_detail>',
+        '<g:section_name>Характеристики</g:section_name>',
+        '<g:attribute_name>Безперервна робота</g:attribute_name>',
+        '<g:attribute_value>До 3 годин</g:attribute_value>',
+        '</g:product_detail>',
+      ].join('\n'),
+    )
+  })
+
+  it('writes no product detail for a product without a spec table', () => {
+    const xml = merchantFeedXml(
+      { title: 'FOX Armor', link: 'https://fox-armor.com.ua/', description: 'Shop' },
+      [feedItemOf(PRODUCT, OLIVE, CONTEXT)],
+    )
+
+    expect(xml).not.toContain('<g:product_detail>')
+  })
+})
+
+describe('productDetailsOf', () => {
+  it('sends the spec rows in their order, trimmed', () => {
+    expect(
+      productDetailsOf([
+        { label: ' Розмір ', value: ' 150 × 280 см ' },
+        { label: 'Клас', value: 'C' },
+      ]),
+    ).toEqual([
+      { name: 'Розмір', value: '150 × 280 см' },
+      { name: 'Клас', value: 'C' },
+    ])
+  })
+
+  it('leaves out the rows the fabric and colour attributes already carry', () => {
+    expect(
+      productDetailsOf([
+        { label: 'Тканина', value: 'Оксфорд' },
+        { label: 'Колір', value: 'Олива' },
+        { label: 'Кольори', value: 'Мультикам, олива' },
+        { label: 'Гарантія', value: '12 місяців' },
+      ]),
+    ).toEqual([{ name: 'Гарантія', value: '12 місяців' }])
+  })
+
+  it('drops an empty row and a row over the length Google accepts, without cutting it', () => {
+    expect(
+      productDetailsOf([
+        { label: 'Сумісність', value: '  ' },
+        { label: 'Конструкція', value: 'а'.repeat(140) },
+        { label: 'Сезон', value: 'Всесезонний' },
+      ]),
+    ).toEqual([{ name: 'Сезон', value: 'Всесезонний' }])
   })
 })
 

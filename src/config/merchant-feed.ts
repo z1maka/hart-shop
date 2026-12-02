@@ -32,6 +32,19 @@ export const FEED_TITLE_MAX_LENGTH = 150
 export const FEED_MATERIAL_SPEC_LABEL = 'Тканина'
 export const FEED_MATERIAL_MAX_LENGTH = 200
 
+// The spec table also goes out row by row as product details, which Google
+// reads in AI Mode answers. Rows another attribute already carries stay out:
+// Google asks not to send the same fact twice.
+export const FEED_DETAIL_SECTION_NAME = 'Характеристики'
+export const FEED_DETAIL_EXCLUDED_SPEC_LABELS: readonly string[] = [
+  FEED_MATERIAL_SPEC_LABEL,
+  'Колір',
+  'Кольори',
+]
+// Google's limits: up to 150 characters per detail, up to 100 details.
+export const FEED_DETAIL_MAX_LENGTH = 150
+export const FEED_DETAILS_MAX = 100
+
 // Everything worn in the catalogue is cut for adults of either sex.
 export const FEED_APPAREL_GENDER = 'unisex'
 export const FEED_APPAREL_AGE_GROUP = 'adult'

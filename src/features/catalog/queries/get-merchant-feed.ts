@@ -15,6 +15,7 @@ import {
   merchantFeedXml,
   metaCatalogItemOf,
   offerIdLookupOf,
+  productDetailsOf,
   productIdCarrierOf,
   type FeedChoices,
   type FeedItem,
@@ -201,6 +202,7 @@ function itemsOf<T>(
       product.categoryGoogleCategory,
     ),
     material: materialOf(product.specs),
+    details: productDetailsOf(product.specs),
     imageUrls: images.map((image) => image.url),
   }
   const imageUrlById = new Map(images.map((image) => [image.id, image.url]))
