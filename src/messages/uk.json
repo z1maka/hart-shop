@@ -912,6 +912,7 @@
     "sellerName": "Найменування",
     "sellerTaxId": "РНОКПП",
     "sellerRegistry": "Запис у ЄДР",
+    "sellerRegistryRecord": "Картка ФОП на YouControl",
     "sellerRegistryLink": "Перевірити за РНОКПП на сайті Мін’юсту",
     "sellerPayee": "Отримувач платежу",
     "sellerIban": "Рахунок IBAN",

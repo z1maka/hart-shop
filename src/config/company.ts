@@ -13,9 +13,13 @@ export const COMPANY = {
   site: 'hart-shop.com',
 } as const
 
-// The Ministry of Justice's free ЄДР search: a buyer checks the ФОП by its
-// РНОКПП there instead of taking the shop's word for it.
-export const STATE_REGISTRY_SEARCH_URL = 'https://usr.minjust.gov.ua/content/free-search'
+// Where the ФОП can be checked in the ЄДР instead of taken on the shop's word.
+// The ministry's search needs the РНОКПП typed into a form; YouControl's page
+// shows the record itself, so a search or answer engine can read it too.
+export const SELLER_REGISTRY_LINKS = {
+  record: 'https://youcontrol.com.ua/catalog/fop_details/65229830/',
+  stateSearch: 'https://usr.minjust.gov.ua/content/free-search',
+} as const
 
 // Parcels leave from this branch, and returns come back to it: the same
 // counterparty and the same phone the waybills carry, so a buyer sending a
