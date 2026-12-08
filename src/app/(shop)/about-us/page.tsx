@@ -6,7 +6,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { getActiveBankAccount } from '@/features/billing'
 import { getTranslations } from 'next-intl/server'
 import { ABOUT_COLLAGE } from '@/config/about'
-import { COMPANY } from '@/config/company'
+import { COMPANY, STATE_REGISTRY_SEARCH_URL } from '@/config/company'
 import { organizationJsonLd, webPageJsonLd } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
@@ -136,6 +136,17 @@ export default async function AboutPage() {
             <dd className="font-medium text-ink">{COMPANY.legalName}</dd>
             <dt className="text-muted">{t('sellerTaxId')}</dt>
             <dd className="text-ink">{COMPANY.taxId}</dd>
+            <dt className="text-muted">{t('sellerRegistry')}</dt>
+            <dd>
+              <a
+                href={STATE_REGISTRY_SEARCH_URL}
+                target="_blank"
+                rel="noopener"
+                className="text-accent hover:underline"
+              >
+                {t('sellerRegistryLink')}
+              </a>
+            </dd>
             <Suspense fallback={null}>
               <SellerAccount />
             </Suspense>
