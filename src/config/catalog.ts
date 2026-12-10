@@ -2,11 +2,13 @@ export const MAX_COMPARED_PRODUCTS = 4
 
 // The categories the workshop sews itself. Their pages carry the maker's
 // note (own production, no foil, maker's prices) that used to open every
-// description in capitals; bought-in gear does not make that claim.
+// description in capitals; bought-in gear does not make that claim. The order
+// numbers the partner feed's categories, so a new shelf goes last.
 export const OWN_PRODUCTION_CATEGORY_SLUGS: readonly string[] = [
   'anti-dronovi-nakidki',
   'chokhly-dlya-starlink',
   'antyteploviziyni-tenty',
+  'maskhalaty',
 ]
 
 // WooCommerce's colour terms (pa_color) by slug, as the WordPress shop listed
@@ -58,6 +60,12 @@ export const COMPANIONS: Readonly<Record<string, CompanionRule>> = {
   'antyteploviziyni-tenty': {
     productSlugs: ['antyteploviziyna-kovdra-z-molle'],
     categorySlugs: ['anti-dronovi-nakidki', 'chokhly-dlya-starlink'],
+  },
+  // A snow suit hides from the eye only; the winter poncho in the same blot
+  // pattern is what covers the thermal camera.
+  maskhalaty: {
+    productSlugs: ['antyteploviziyne-poncho-3-shary-zymovyi-multykam'],
+    categorySlugs: ['anti-dronovi-nakidki', 'antyteploviziyni-tenty'],
   },
   'sholomi-bronepliti': { productSlugs: [], categorySlugs: ['navushniki-taktichni-kreplenya'] },
   'navushniki-taktichni-kreplenya': { productSlugs: [], categorySlugs: ['sholomi-bronepliti'] },
