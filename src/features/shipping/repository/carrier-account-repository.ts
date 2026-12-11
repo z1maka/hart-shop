@@ -119,21 +119,28 @@ export const carrierAccountRepository = {
   },
 
   // One default per carrier, moved in a single transaction: two defaults
-  // would make the next waybill's sender a matter of luck.
+  // would make the next waybill's sender a matter of luck. The partial unique
+  // index checks every row as it changes, so the old default has to be
+  // cleared before the new one is set — the other order always collides.
   async makeDefault(id: string, carrier: Carrier): Promise<boolean> {
     return db.transaction(async (tx) => {
-      const changed = await tx
-        .update(carrierAccounts)
-        .set({ isDefault: true, isActive: true, updatedAt: new Date() })
-        .where(eq(carrierAccounts.id, id))
-        .returning({ id: carrierAccounts.id })
+      const [target] = await tx
+        .select({ id: carrierAccounts.id })
+        .from(carrierAccounts)
+        .where(and(eq(carrierAccounts.id, id), eq(carrierAccounts.carrier, carrier)))
+        .for('update')
 
-      if (changed.length === 0) return false
+      if (!target) return false
 
       await tx
         .update(carrierAccounts)
         .set({ isDefault: false, updatedAt: new Date() })
         .where(and(eq(carrierAccounts.carrier, carrier), ne(carrierAccounts.id, id)))
+
+      await tx
+        .update(carrierAccounts)
+        .set({ isDefault: true, isActive: true, updatedAt: new Date() })
+        .where(eq(carrierAccounts.id, id))
 
       return true
     })
