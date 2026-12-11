@@ -2,13 +2,15 @@
 // longer published drops out of its block (and is logged), so a stale entry
 // never turns into a dead link. Each key names its words in uk.json `home`.
 
-// The first screen's photo, chosen by the owner (29.10.2026): the autumn
-// pixel self-cooling Starlink cover on its tripod in the forest, cut from
-// that card's first photo without the white side bars. A file of its own,
-// not a product cover, so a product's gallery and the hero never move together.
+// The first screen's photo, chosen by the owner: for the winter (11.12.2026)
+// the winter self-cooling Starlink cover on its tripod in the snowy forest,
+// cut from that card's first photo without the white side bars. The autumn
+// pixel one (29.10.2026) stays in public/home to come back after the snow.
+// A file of its own, not a product cover, so a product's gallery and the
+// hero never move together.
 export const HERO_PHOTO = {
-  url: '/home/hero-starlink-3d-autumn-pixel.webp',
-  alt: 'Самоохолоджувальний чохол на Starlink з 3D-сіткою, осінній піксель, у лісі',
+  url: '/home/hero-starlink-3d-winter.webp',
+  alt: 'Зимовий самоохолоджувальний чохол на Starlink з 3D-сіткою на тринозі в засніженому лісі',
 } as const
 
 // The owner's photo for the home page: the range blending into terrain says
@@ -90,7 +92,9 @@ export const HOME_STARLINK_CHOOSER = [
 export const HOME_STARLINK_GUIDE_HREF = '/guides/chokhol-dlya-starlink-navishcho-i-yakyi/'
 export const HOME_FABRIC_GUIDE_HREF = '/guides/yak-pratsyuye-antyteploviziyna-tkanyna/'
 
-export const HOME_FEATURED_COUNT = 6
+// Eight since the winter poncho and Mini joined the rail (owner, 11.12.2026),
+// so the blanket and the stretcher stay on it.
+export const HOME_FEATURED_COUNT = 8
 
 // Order of the buyers' questions at the foot of the page.
 export const HOME_FAQ_KEYS = ['cod', 'dispatch', 'warranty', 'wholesale', 'custom'] as const
