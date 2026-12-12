@@ -12,6 +12,9 @@ const mocks = vi.hoisted(() => ({
   releaseCart: vi.fn(),
   createPendingOrder: vi.fn(),
   abandon: vi.fn(),
+  attachPayment: vi.fn(),
+  offeredCardProviders: vi.fn(),
+  createPayment: vi.fn(),
 }))
 
 vi.mock('@/features/billing', async () => {
@@ -35,6 +38,7 @@ vi.mock('@/features/orders/services/order-service', () => ({
   orderService: {
     createPendingOrder: mocks.createPendingOrder,
     abandon: mocks.abandon,
+    attachPayment: mocks.attachPayment,
     carrierName: () => 'Нова Пошта',
   },
 }))
@@ -48,14 +52,23 @@ vi.mock('@/features/orders/services/order-telegram', () => ({
 vi.mock('@/features/orders/repository/order-repository', () => ({
   orderRepository: { findItems: vi.fn().mockResolvedValue([]) },
 }))
-vi.mock('@/features/checkout/services/payment-provider', () => ({
-  paymentProviderById: vi.fn(),
-  activePaymentProvider: vi.fn(() => ({ id: 'mono' })),
-}))
+vi.mock('@/features/checkout/services/payment-provider', () => {
+  const mono = {
+    id: 'mono',
+    webhookPath: '/api/webhooks/payment/',
+    createPayment: mocks.createPayment,
+  }
+  return {
+    offeredCardProviders: mocks.offeredCardProviders,
+    paymentProviderById: vi.fn(() => mono),
+    activePaymentProvider: vi.fn(() => mono),
+  }
+})
 vi.mock('@/lib/storage', () => ({ publicUrl: vi.fn() }))
 
 import { Carrier, ContactPreference, DeliveryKind, PaymentRoute } from '@/db/enums'
 import { checkoutService } from '@/features/checkout/services/create-session'
+import { createMoney, Currency } from '@/lib/money'
 
 const ACCOUNT = {
   id: 'account-1',
@@ -159,5 +172,53 @@ describe('checkoutService.placeOrder — paying by transfer', () => {
     expect(mocks.createPendingOrder).toHaveBeenCalledWith(
       expect.objectContaining({ bankRequisites: null }),
     )
+  })
+})
+
+describe('checkoutService.placeOrder — paying by card', () => {
+  beforeEach(() => {
+    mocks.getSummary.mockResolvedValue({
+      items: [
+        {
+          sku: 'SL-MINI-WB',
+          productTitle: 'Чохол Starlink Mini',
+          variantLabel: 'Зимовий',
+          quantity: 1,
+          unitPriceCents: 205000,
+          imageStorageKey: null,
+        },
+      ],
+      totals: { subtotal: createMoney(205000, Currency.Uah) },
+    })
+    mocks.createPayment.mockResolvedValue({
+      providerRef: 'invoice-1',
+      redirectUrl: 'https://pay.mbnk.biz/invoice-1',
+    })
+  })
+
+  it('sends the buyer to the acquirer while card payment is on', async () => {
+    mocks.offeredCardProviders.mockResolvedValue([{ id: 'mono' }])
+
+    await expect(placeOrder(PaymentRoute.Card)).resolves.toEqual({
+      redirectUrl: 'https://pay.mbnk.biz/invoice-1',
+    })
+    expect(mocks.attachPayment).toHaveBeenCalledWith('order-1', 'mono', 'invoice-1')
+  })
+
+  it('refuses the order before touching stock once the owner paused card payment', async () => {
+    mocks.offeredCardProviders.mockResolvedValue([])
+
+    await expect(placeOrder(PaymentRoute.Card)).rejects.toMatchObject({
+      code: 'PAYMENT_ROUTE_UNAVAILABLE',
+    })
+    expect(mocks.reserveCart).not.toHaveBeenCalled()
+    expect(mocks.createPendingOrder).not.toHaveBeenCalled()
+    expect(mocks.createPayment).not.toHaveBeenCalled()
+  })
+
+  it('does not ask about card payment for an order paid another way', async () => {
+    await placeOrder(PaymentRoute.CashOnDelivery)
+
+    expect(mocks.offeredCardProviders).not.toHaveBeenCalled()
   })
 })

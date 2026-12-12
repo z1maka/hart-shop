@@ -1,6 +1,6 @@
 import { Carrier } from '@/db/enums'
 import { getActiveBankAccount } from '@/features/billing'
-import { availableCardProviders } from '@/features/checkout/services/payment-provider'
+import { offeredCardProviders } from '@/features/checkout/services/payment-provider'
 import { isNovaPostConfigured } from '@/lib/nova-post'
 
 export type CheckoutAvailability = {
@@ -17,7 +17,7 @@ export type CheckoutAvailability = {
 }
 
 export async function getCheckoutAvailability(): Promise<CheckoutAvailability> {
-  const providers = availableCardProviders()
+  const providers = await offeredCardProviders()
 
   return {
     isCardPaymentAvailable: providers.length > 0,

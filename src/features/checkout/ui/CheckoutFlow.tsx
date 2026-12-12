@@ -235,7 +235,11 @@ export function CheckoutFlow({
       setError(t('errors.byCode.VALIDATION_FAILED'))
       return
     }
-    if (code === 'PAYMENT_FAILED') {
+    // A card route the shop paused while the page was open reads like any other
+    // card outage: nothing was charged, another way to pay is right there.
+    const isCardUnavailable =
+      code === 'PAYMENT_ROUTE_UNAVAILABLE' && paymentRoute === PaymentRoute.Card
+    if (code === 'PAYMENT_FAILED' || isCardUnavailable) {
       setError(t('errors.paymentUnavailable'))
       return
     }

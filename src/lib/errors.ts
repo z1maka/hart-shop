@@ -76,7 +76,7 @@ export class PaymentFailedError extends AppError {
 }
 
 // A route the checkout no longer offers — the owner removed the last bank
-// account while the buyer had the page open.
+// account or paused card payment while the buyer had the page open.
 export class PaymentRouteUnavailableError extends AppError {
   readonly code = 'PAYMENT_ROUTE_UNAVAILABLE'
 

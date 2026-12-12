@@ -6,6 +6,7 @@ import { paymentReturnPath } from '@/features/checkout/model/payment-return'
 import { placedOrderPath } from '@/features/checkout/model/placed-order'
 import {
   activePaymentProvider,
+  offeredCardProviders,
   paymentProviderById,
 } from '@/features/checkout/services/payment-provider'
 import { inventoryService } from '@/features/inventory'
@@ -63,6 +64,7 @@ export const checkoutService = {
       throw new CartNotFoundError(input.cartId)
     }
     const bankRequisites = await transferAccountFor(input.paymentRoute)
+    await ensureCardPaymentOffered(input.paymentRoute)
 
     await inventoryService.reserveCart(input.cartId)
 
@@ -157,6 +159,15 @@ async function transferAccountFor(route: PaymentRoute): Promise<BankAccountDraft
   if (!account) throw new PaymentRouteUnavailableError(route)
 
   return requisitesSnapshot(account)
+}
+
+// Card payment the same way: a checkout opened before the owner paused it in
+// the admin must not send the buyer on to an acquirer the shop switched off.
+async function ensureCardPaymentOffered(route: PaymentRoute): Promise<void> {
+  if (route !== PaymentRoute.Card) return
+  if ((await offeredCardProviders()).length > 0) return
+
+  throw new PaymentRouteUnavailableError(route)
 }
 
 // A card order is confirmed by the payment webhook; an offline order is

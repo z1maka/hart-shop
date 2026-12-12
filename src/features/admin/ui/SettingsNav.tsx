@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 // teaches the owner to ignore it.
 const SETTINGS_PAGES = [
   { href: '/admin/settings/nova-post', label: 'Новая Почта' },
+  { href: '/admin/settings/payments', label: 'Оплата' },
   { href: '/admin/settings/requisites', label: 'Реквизиты' },
   { href: '/admin/settings/resellers', label: 'Партнёры' },
 ] as const
