@@ -143,16 +143,55 @@ export function fbcOf(
   }
 }
 
+// An anonymous random id the server gives each browser, so Meta can tie the
+// server copies of one visitor's events together (external_id) even where the
+// pixel and its _fbp cookie are blocked. It names no one; a refusal of ad
+// cookies deletes it.
+export const META_VISITOR_COOKIE = 'hart_visitor'
+
+// A buyer's contacts as the Conversions API wants them before hashing: the
+// email trimmed and lower-cased, the phone as digits with the country code
+// and without the plus.
+export function metaEmailOf(email: string | null): string | null {
+  const normalized = email?.trim().toLowerCase()
+  return normalized ? normalized : null
+}
+
+export function metaPhoneOf(e164Phone: string | null): string | null {
+  const digits = e164Phone?.replace(/\D/g, '')
+  return digits ? digits : null
+}
+
+// Who sent an event. externalId is the visitor cookie's id, already hashed.
 export type MetaVisitor = {
   readonly ipAddress: string | undefined
   readonly userAgent: string | undefined
   readonly fbp: string | undefined
   readonly fbc: string | undefined
+  readonly externalId: string | undefined
 }
 
-export type MetaSale = {
+// The buyer's contacts from the order, each already hashed for Meta.
+export type MetaBuyer = {
+  readonly email: string | undefined
+  readonly phone: string | undefined
+}
+
+type MetaProduct = {
   readonly skus: readonly string[]
   readonly valueCents: number
+}
+
+export type MetaSale = MetaProduct & { readonly buyer: MetaBuyer }
+
+type MetaUserData = {
+  readonly client_ip_address?: string
+  readonly client_user_agent?: string
+  readonly fbp?: string
+  readonly fbc?: string
+  readonly external_id?: string
+  readonly em?: string
+  readonly ph?: string
 }
 
 export type MetaServerEvent = {
@@ -161,12 +200,7 @@ export type MetaServerEvent = {
   readonly event_id: string
   readonly event_source_url: string
   readonly action_source: 'website'
-  readonly user_data: {
-    readonly client_ip_address?: string
-    readonly client_user_agent?: string
-    readonly fbp?: string
-    readonly fbc?: string
-  }
+  readonly user_data: MetaUserData
   readonly custom_data?: {
     readonly content_ids: readonly string[]
     readonly content_type: MetaContentType
@@ -183,14 +217,8 @@ export function toMetaServerEvent(
   sale: MetaSale | null,
   nowMs: number,
 ): MetaServerEvent {
-  const userData = {
-    ...(visitor.ipAddress ? { client_ip_address: visitor.ipAddress } : {}),
-    ...(visitor.userAgent ? { client_user_agent: visitor.userAgent } : {}),
-    ...(visitor.fbp ? { fbp: visitor.fbp } : {}),
-    ...(visitor.fbc ? { fbc: visitor.fbc } : {}),
-  }
-
   const product = productOf(relay, sale)
+  const buyer = relay.eventName === MetaRelayEventName.Purchase ? sale?.buyer : undefined
 
   return {
     event_name: relay.eventName,
@@ -198,7 +226,7 @@ export function toMetaServerEvent(
     event_id: relay.eventId,
     event_source_url: relay.eventSourceUrl,
     action_source: 'website',
-    user_data: userData,
+    user_data: userDataOf(visitor, buyer),
     ...(product
       ? {
           custom_data: {
@@ -212,7 +240,21 @@ export function toMetaServerEvent(
   }
 }
 
-function productOf(relay: MetaRelay, sale: MetaSale | null): MetaSale | null {
+// Contacts only on a purchase: no other event knows the buyer, and Meta flags
+// server events that carry none of email, phone or external_id.
+function userDataOf(visitor: MetaVisitor, buyer: MetaBuyer | undefined): MetaUserData {
+  return {
+    ...(visitor.ipAddress ? { client_ip_address: visitor.ipAddress } : {}),
+    ...(visitor.userAgent ? { client_user_agent: visitor.userAgent } : {}),
+    ...(visitor.fbp ? { fbp: visitor.fbp } : {}),
+    ...(visitor.fbc ? { fbc: visitor.fbc } : {}),
+    ...(visitor.externalId ? { external_id: visitor.externalId } : {}),
+    ...(buyer?.email ? { em: buyer.email } : {}),
+    ...(buyer?.phone ? { ph: buyer.phone } : {}),
+  }
+}
+
+function productOf(relay: MetaRelay, sale: MetaSale | null): MetaProduct | null {
   if (relay.eventName === MetaRelayEventName.Purchase) return sale
   if (relay.eventName === MetaRelayEventName.Lead) return null
   return { skus: relay.contentIds, valueCents: relay.valueCents }

@@ -5,14 +5,22 @@ import { CONSENT_COOKIE, parseConsent, shouldLoadTags } from '@/features/analyti
 import {
   fbcOf,
   isOwnPage,
+  metaEmailOf,
+  metaPhoneOf,
   MetaRelayEventName,
   toMetaServerEvent,
+  type MetaBuyer,
   type MetaSale,
 } from '@/features/analytics/model/meta-capi'
 import { metaRelaySchema } from '@/features/analytics/schema/meta-relay-schema'
-import { getOrderByToken } from '@/features/orders'
+import { readOrIssueVisitorId } from '@/features/analytics/visitor-cookie'
+import { getOrderByToken, type OrderView } from '@/features/orders'
 import { env } from '@/lib/env'
-import { isConversionsApiConfigured, sendToConversionsApi } from '@/lib/meta-capi'
+import {
+  hashForConversionsApi,
+  isConversionsApiConfigured,
+  sendToConversionsApi,
+} from '@/lib/meta-capi'
 import { createFixedWindowLimiter } from '@/lib/rate-limit'
 import { clientAddress, requestOrigin } from '@/lib/request-context'
 
@@ -50,6 +58,7 @@ export async function POST(request: Request): Promise<Response> {
     userAgent: request.headers.get('user-agent') ?? undefined,
     fbp: store.get('_fbp')?.value,
     fbc: fbcOf(store.get('_fbc')?.value, relay.eventSourceUrl, nowMs),
+    externalId: hashForConversionsApi(readOrIssueVisitorId(store)),
   }
 
   after(async () => {
@@ -57,11 +66,27 @@ export async function POST(request: Request): Promise<Response> {
     if (relay.eventName === MetaRelayEventName.Purchase) {
       const order = await getOrderByToken(relay.orderToken)
       if (!order) return
-      sale = { skus: order.analyticsItems.map((item) => item.sku), valueCents: order.totalCents }
+      sale = {
+        skus: order.analyticsItems.map((item) => item.sku),
+        valueCents: order.totalCents,
+        buyer: hashedBuyerOf(order.customer),
+      }
     }
 
     await sendToConversionsApi(toMetaServerEvent(relay, visitor, sale, nowMs))
   })
 
   return new Response(null, { status: 202 })
+}
+
+// The order's phone (nearly every order has one) and email (under half) as
+// Meta matches a sale on them: normalised, then hashed, never sent plain.
+function hashedBuyerOf(customer: OrderView['customer']): MetaBuyer {
+  const email = metaEmailOf(customer.email)
+  const phone = metaPhoneOf(customer.phone)
+
+  return {
+    email: email ? hashForConversionsApi(email) : undefined,
+    phone: phone ? hashForConversionsApi(phone) : undefined,
+  }
 }

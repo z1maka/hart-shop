@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { env } from '@/lib/env'
 import { logger } from '@/lib/logger'
 
@@ -8,6 +9,13 @@ const SEND_TIMEOUT_MS = 5_000
 // One server event as the Conversions API takes it; built by the analytics
 // feature, which knows what each event means.
 export type ConversionsApiEvent = { readonly event_name: string } & Record<string, unknown>
+
+// Contacts and ids go into user_data only as the SHA-256 hex digest of their
+// normalised form, as the Conversions API requires: Meta matches the digest
+// and never receives the value itself.
+export function hashForConversionsApi(normalizedValue: string): string {
+  return createHash('sha256').update(normalizedValue).digest('hex')
+}
 
 export function isConversionsApiConfigured(): boolean {
   return Boolean(env.NEXT_PUBLIC_META_PIXEL_ID && env.META_CAPI_ACCESS_TOKEN)

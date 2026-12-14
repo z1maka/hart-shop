@@ -4,6 +4,8 @@ import {
   fbcOf,
   isOwnPage,
   metaContentTypeOf,
+  metaEmailOf,
+  metaPhoneOf,
   MetaRelayEventName,
   purchaseEventId,
   toMetaRelay,
@@ -28,7 +30,10 @@ const visitor: MetaVisitor = {
   userAgent: 'Mozilla/5.0',
   fbp: 'fb.1.1791000000000.123456789',
   fbc: undefined,
+  externalId: 'hashed-visitor',
 }
+
+const buyer = { email: 'hashed-email', phone: 'hashed-phone' }
 
 describe('toMetaRelay', () => {
   it('carries the SKU and the line value of an add to cart, as the pixel reports it', () => {
@@ -161,7 +166,7 @@ describe('toMetaServerEvent', () => {
         orderToken: 'token-abc',
       },
       visitor,
-      { skus: ['FOX-UA-39224'], valueCents: 440_000 },
+      { skus: ['FOX-UA-39224'], valueCents: 440_000, buyer },
       NOW_MS,
     )
 
@@ -175,6 +180,9 @@ describe('toMetaServerEvent', () => {
         client_ip_address: '93.170.10.1',
         client_user_agent: 'Mozilla/5.0',
         fbp: 'fb.1.1791000000000.123456789',
+        external_id: 'hashed-visitor',
+        em: 'hashed-email',
+        ph: 'hashed-phone',
       },
       custom_data: {
         content_ids: ['FOX-UA-39224'],
@@ -210,12 +218,82 @@ describe('toMetaServerEvent', () => {
   it('sends a lead without product data and leaves out unknown visitor fields', () => {
     const event = toMetaServerEvent(
       { eventName: MetaRelayEventName.Lead, eventId: 'id-1', eventSourceUrl: PAGE },
-      { ipAddress: undefined, userAgent: undefined, fbp: undefined, fbc: undefined },
+      {
+        ipAddress: undefined,
+        userAgent: undefined,
+        fbp: undefined,
+        fbc: undefined,
+        externalId: undefined,
+      },
       null,
       NOW_MS,
     )
 
     expect(event.user_data).toEqual({})
     expect(event).not.toHaveProperty('custom_data')
+  })
+
+  it('carries the visitor id but no contacts on events before the purchase', () => {
+    const event = toMetaServerEvent(
+      {
+        eventName: MetaRelayEventName.AddToCart,
+        eventId: 'id-2',
+        eventSourceUrl: PAGE,
+        contentIds: ['FOX-UA-39224'],
+        valueCents: 220_000,
+      },
+      visitor,
+      null,
+      NOW_MS,
+    )
+
+    expect(event.user_data).toEqual({
+      client_ip_address: '93.170.10.1',
+      client_user_agent: 'Mozilla/5.0',
+      fbp: 'fb.1.1791000000000.123456789',
+      external_id: 'hashed-visitor',
+    })
+  })
+
+  it('leaves out a contact the buyer did not give', () => {
+    const event = toMetaServerEvent(
+      {
+        eventName: MetaRelayEventName.Purchase,
+        eventId: 'order-FOX-2026-000124',
+        eventSourceUrl: PAGE,
+        orderToken: 'token-abc',
+      },
+      visitor,
+      {
+        skus: ['FOX-UA-39224'],
+        valueCents: 220_000,
+        buyer: { email: undefined, phone: 'hashed-phone' },
+      },
+      NOW_MS,
+    )
+
+    expect(event.user_data).not.toHaveProperty('em')
+    expect(event.user_data).toHaveProperty('ph', 'hashed-phone')
+  })
+})
+
+describe('metaEmailOf', () => {
+  it('trims and lower-cases the email before it is hashed', () => {
+    expect(metaEmailOf('  Buyer.Name@Gmail.COM ')).toBe('buyer.name@gmail.com')
+  })
+
+  it('has nothing for a missing or blank email', () => {
+    expect(metaEmailOf(null)).toBeNull()
+    expect(metaEmailOf('   ')).toBeNull()
+  })
+})
+
+describe('metaPhoneOf', () => {
+  it('keeps the digits of an E.164 phone, country code first, without the plus', () => {
+    expect(metaPhoneOf('+380671234567')).toBe('380671234567')
+  })
+
+  it('has nothing for a missing phone', () => {
+    expect(metaPhoneOf(null)).toBeNull()
   })
 })

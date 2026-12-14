@@ -9,6 +9,7 @@ import {
   parseConsent,
   shouldLoadTags,
 } from '@/features/analytics/model/consent'
+import { META_VISITOR_COOKIE } from '@/features/analytics/model/meta-capi'
 import { TRAFFIC_COOKIE } from '@/features/analytics/model/traffic-source'
 
 type ConsentApi = {
@@ -57,9 +58,10 @@ function subscribe(listener: () => void): () => void {
 function publish(next: ConsentState): void {
   snapshot = next
   document.cookie = `${CONSENT_COOKIE}=${next}; path=/; max-age=${CONSENT_MAX_AGE_SECONDS}; samesite=lax`
-  // A visitor who refuses is not kept as anyone's traffic either.
+  // A visitor who refuses is not kept as anyone's traffic or Meta visitor.
   if (!shouldLoadTags(next, CONSENT_POLICY)) {
     document.cookie = `${TRAFFIC_COOKIE}=; path=/; max-age=0; samesite=lax`
+    document.cookie = `${META_VISITOR_COOKIE}=; path=/; max-age=0; samesite=lax`
   }
   try {
     window.localStorage.setItem(CONSENT_COOKIE, next)

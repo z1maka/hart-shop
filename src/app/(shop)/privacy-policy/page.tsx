@@ -25,6 +25,7 @@ const COOKIE_KEYS = [
   'analytics',
   'googleAds',
   'metaPixel',
+  'metaVisitor',
 ] as const
 const RIGHT_KEYS = ['know', 'access', 'correct', 'withdraw', 'complain'] as const
 
