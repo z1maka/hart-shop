@@ -667,7 +667,7 @@ export const GUIDES: readonly Guide[] = [
     products: [
       { slug: 'chekhol-antiteplovizor-i-antidron-dlya-starlink', label: 'Чохол на Starlink Gen 2, Gen 3, Gen 4' },
       { slug: 'antyteplovizornyy-chokhol-na-starlink-iz-maskuvalnoyu-sitkoyu', label: 'Чохол на Starlink з маскувальною сіткою' },
-      { slug: 'samookholodzhuvalnyi-chokhol-na-starlink-z-3d-sitkoiu-osinnii', label: 'Самоохолоджувальний чохол на Starlink з 3D-сіткою' },
+      { slug: 'samookholodzhuvalnyi-chokhol-na-starlink-z-3d-sitkoiu-osinnii-piksel', label: 'Самоохолоджувальний чохол на Starlink з 3D-сіткою, піксель' },
       { slug: 'zymovyi-chokhol-na-starlink-z-3d-sitkoiu', label: 'Зимовий самоохолоджувальний чохол на Starlink' },
       { slug: 'winter-cover-anti-thermal-vision-and-anti', label: 'Зимовий чохол на Starlink Gen 2, Gen 3, Gen 4' },
       { slug: 'samookholodzhuvalnyi-chokhol-na-starlink-mini-z-3d-sitkoiu', label: 'Самоохолоджувальний чохол на Starlink Mini з 3D-сіткою' },

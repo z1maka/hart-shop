@@ -53,12 +53,15 @@ export const HOME_TILES = [
   { key: 'gear', href: `/product/${BLANKET_SLUG}/`, image: { kind: 'product', slug: BLANKET_SLUG } },
 ] as const satisfies readonly { key: string; href: string; image: HomeTileImage }[]
 
-const STARLINK_3D_AUTUMN_SLUG = 'samookholodzhuvalnyi-chokhol-na-starlink-z-3d-sitkoiu-osinnii'
+const STARLINK_3D_MULTICAM_SLUG = 'samookholodzhuvalnyi-chokhol-na-starlink-z-3d-sitkoiu-osinnii'
+const STARLINK_3D_PIXEL_SLUG = 'samookholodzhuvalnyi-chokhol-na-starlink-z-3d-sitkoiu-osinnii-piksel'
 
 // «Чохол на Starlink за три питання»: the category text's three questions,
 // each answer pointing at the cover that fits it. Where one of the shop's own
-// 3D-mesh covers fits, it is the answer (owner, 19.10.2026) — the autumn one
-// answers two questions; terminal models and the all-season vent stay on the
+// 3D-mesh covers fits, it is the answer (owner, 19.10.2026): the multicam one
+// for round-the-clock work, the pixel one for grass and leaves, because its
+// browner leaves are the autumn ones and the light multicam reads as spring
+// (admin, 14.12.2026); terminal models and the all-season vent stay on the
 // shaped covers. Gen 2, 3 and 4 share one card, the model picked by the
 // colour (owner, 20.10.2026).
 export const HOME_STARLINK_CHOOSER = [
@@ -76,7 +79,7 @@ export const HOME_STARLINK_CHOOSER = [
   {
     key: 'mode',
     options: [
-      { key: 'selfCooling', slug: STARLINK_3D_AUTUMN_SLUG },
+      { key: 'selfCooling', slug: STARLINK_3D_MULTICAM_SLUG },
     ],
   },
   {
@@ -84,7 +87,7 @@ export const HOME_STARLINK_CHOOSER = [
     options: [
       { key: 'snow', slug: 'winter-cover-anti-thermal-vision-and-anti' },
       { key: 'snowLong', slug: 'zymovyi-chokhol-na-starlink-z-3d-sitkoiu' },
-      { key: 'grass', slug: STARLINK_3D_AUTUMN_SLUG },
+      { key: 'grass', slug: STARLINK_3D_PIXEL_SLUG },
     ],
   },
 ] as const
