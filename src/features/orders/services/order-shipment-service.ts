@@ -34,7 +34,6 @@ import {
 import {
   cabinetServiceFor,
   pickupDirectoryFor,
-  waybillServiceFor,
   type Waybill,
   type WaybillRequest,
   type WaybillService,
@@ -357,7 +356,7 @@ async function issue(order: OrderRow, details: Issue): Promise<IssuedWaybill> {
     packed,
     shippingAddress,
   })
-  announce(order, waybill)
+  announce(order, waybill, service)
   return { number: waybill.number, packed }
 }
 
@@ -416,10 +415,10 @@ async function withdraw(service: WaybillService, ref: string, orderId: string): 
 
 // The packing chat hears about the waybill after the admin has the answer:
 // Telegram being slow must not hold the button.
-function announce(order: OrderRow, waybill: Waybill): void {
+function announce(order: OrderRow, waybill: Waybill, service: WaybillService): void {
   const tell = async () => {
     await sendCard(order, waybill)
-    await sendLabel(order, waybill)
+    await sendLabel(order, waybill, service)
   }
 
   try {
@@ -452,12 +451,17 @@ async function sendCard(order: OrderRow, waybill: Waybill): Promise<void> {
 }
 
 // The label goes to the packing chat right after the card; a chat without a
-// label still has the card and the admin's print button.
-async function sendLabel(order: OrderRow, waybill: Waybill): Promise<void> {
+// label still has the card and the admin's print button. It is printed by the
+// cabinet that issued the waybill: another cabinet's key gets no label for it.
+async function sendLabel(
+  order: OrderRow,
+  waybill: Waybill,
+  service: WaybillService,
+): Promise<void> {
   if (!env.TELEGRAM_WAYBILL_CHAT_ID) return
 
   try {
-    const pdf = await waybillServiceFor(order.carrier ?? Carrier.NovaPost).labelPdf(waybill.number)
+    const pdf = await service.labelPdf(waybill.number)
     await orderTelegram.sendWaybillLabel({
       orderId: order.id,
       orderNumber: order.orderNumber,
