@@ -40,6 +40,10 @@ describe('classifyVisit', () => {
       source: 'meta',
       detail: 'Starlink',
     })
+    expect(visit('/?utm_source=th&utm_medium=paid&utm_campaign=Starlink зимові')).toEqual({
+      source: 'meta',
+      detail: 'Threads · Starlink зимові',
+    })
   })
 
   it('counts a Facebook or Instagram link without ad tags as social', () => {

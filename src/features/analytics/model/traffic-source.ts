@@ -32,6 +32,7 @@ const META_PLATFORMS: ReadonlyMap<string, string | null> = new Map([
   ['instagram', 'Instagram'],
   ['msg', 'Messenger'],
   ['an', 'Audience Network'],
+  ['th', 'Threads'],
   ['meta', null],
 ])
 const DETAIL_SEPARATOR = ' · '
