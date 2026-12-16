@@ -67,17 +67,35 @@ const PACKING_SIZE_LABEL: Record<SizeAxis, string> = {
   [SizeAxis.StarlinkModel]: 'Модель',
 }
 
+const WAYBILL_SIZE_LABEL: Record<SizeAxis, string> = {
+  [SizeAxis.Size]: 'Розмір',
+  [SizeAxis.StarlinkModel]: 'Модель',
+}
+
 const PACKING_ITEM_SEPARATOR = '+'
 
-// The workshop picks goods by its own names, written the way the owner lists
-// them by hand (11.11.2026): the name, «Цвет …», the size or Starlink model it
-// is cut to, and the count only when there is more than one.
+// One line of the owner's unshipped sheet, written the way the owner lists
+// goods by hand (11.11.2026): the workshop name, «Цвет …», the size or
+// Starlink model it is cut to, and the count only when there is more than one.
 export function packingItemLines(item: PackingItem): string[] {
   return [
     item.name,
     ...(item.color ? [`Цвет ${item.color}`] : []),
     ...(item.size ? [`${PACKING_SIZE_LABEL[sizeAxisOf([item.size])]} ${item.size}`] : []),
     ...(item.quantity > 1 ? [`${item.quantity} шт`] : []),
+  ]
+}
+
+// One product on the waybill card, in the workshop's own template
+// (16.12.2026): the name, «Колір:», «Кількість:» even for a single piece. The
+// template has no size line, but a Starlink cover is cut to its model and a
+// suit to its size, so the card still names them or the packer has to guess.
+export function waybillItemLines(item: PackingItem): string[] {
+  return [
+    item.name,
+    ...(item.color ? [`Колір: ${item.color}`] : []),
+    ...(item.size ? [`${WAYBILL_SIZE_LABEL[sizeAxisOf([item.size])]}: ${item.size}`] : []),
+    `Кількість: ${item.quantity}`,
   ]
 }
 
@@ -88,17 +106,18 @@ export type WaybillNotice = {
   readonly items: readonly PackingItem[]
 }
 
-// The packing chat's card for a fresh waybill, in the owner's hand-written
-// layout (11.11.2026): the order, what goes in the box with «+» between
-// products, and the waybill number last to match the label. The recipient, the
-// branch and the money are on the label and in the admin (owner, 21.10.2026).
+// The packing chat's card for a fresh waybill: the order, what goes in the box
+// with «+» between products, and after an empty line the waybill number, the
+// way the workshop writes it (16.12.2026). The recipient, the branch and the
+// money are on the label and in the admin (owner, 21.10.2026).
 export function waybillIssuedTelegramText(notice: WaybillNotice): string {
   return [
     `<b>Заказ ${escapeHtml(notice.orderNumber)}</b>`,
     ...notice.items.flatMap((item, index) => [
       ...(index > 0 ? [PACKING_ITEM_SEPARATOR] : []),
-      ...packingItemLines(item).map(escapeHtml),
+      ...waybillItemLines(item).map(escapeHtml),
     ]),
+    '',
     `ТТН ${escapeHtml(notice.waybillNumber)}`,
   ].join('\n')
 }

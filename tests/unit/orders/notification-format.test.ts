@@ -18,6 +18,7 @@ import {
   paymentMethodRu,
   toPackingItem,
   waybillIssuedTelegramText,
+  waybillItemLines,
   waybillLabelCaption,
   type PackingItem,
   type PackingSource,
@@ -250,9 +251,47 @@ describe('packingItemLines', () => {
   })
 })
 
+describe('waybillItemLines', () => {
+  const item: PackingItem = {
+    name: 'Пончо посилене + 3д сітка',
+    color: 'Зимовий мультикам',
+    size: null,
+    quantity: 1,
+  }
+
+  it('prints the workshop name, the colour and the count in the workshop\u2019s template', () => {
+    expect(waybillItemLines(item)).toEqual([
+      'Пончо посилене + 3д сітка',
+      'Колір: Зимовий мультикам',
+      'Кількість: 1',
+    ])
+  })
+
+  it('states the count for any number of pieces', () => {
+    expect(waybillItemLines({ ...item, quantity: 14 })).toContain('Кількість: 14')
+  })
+
+  it('leaves the colour line out for a colourless product', () => {
+    expect(waybillItemLines({ ...item, color: null })).toEqual([
+      'Пончо посилене + 3д сітка',
+      'Кількість: 1',
+    ])
+  })
+
+  it('names the Starlink model a cover is cut to, or the size of anything else', () => {
+    expect(waybillItemLines({ ...item, color: 'Олива', size: 'Gen 3 / Gen 4' })).toEqual([
+      'Пончо посилене + 3д сітка',
+      'Колір: Олива',
+      'Модель: Gen 3 / Gen 4',
+      'Кількість: 1',
+    ])
+    expect(waybillItemLines({ ...item, size: 'L/XL' })).toContain('Розмір: L/XL')
+  })
+})
+
 describe('waybillIssuedTelegramText', () => {
   const cover: PackingItem = {
-    name: 'чохол на старлінк з ребрами+ сітка',
+    name: 'Чохол Starlink ребро + сетка',
     color: 'Мультикам',
     size: 'Gen 3 / Gen 4',
     quantity: 1,
@@ -264,13 +303,15 @@ describe('waybillIssuedTelegramText', () => {
     items: [cover],
   }
 
-  it('says the order, what goes in the box and the waybill last, nothing else', () => {
+  it('says the order, what goes in the box and, after an empty line, the waybill', () => {
     expect(waybillIssuedTelegramText(notice)).toBe(
       [
         '<b>Заказ HART-2026-000008</b>',
-        'чохол на старлінк з ребрами+ сітка',
-        'Цвет Мультикам',
-        'Модель Gen 3 / Gen 4',
+        'Чохол Starlink ребро + сетка',
+        'Колір: Мультикам',
+        'Модель: Gen 3 / Gen 4',
+        'Кількість: 1',
+        '',
         'ТТН 20451566991757',
       ].join('\n'),
     )
@@ -285,12 +326,14 @@ describe('waybillIssuedTelegramText', () => {
     expect(waybillIssuedTelegramText({ ...notice, items: [cover, blanket] })).toBe(
       [
         '<b>Заказ HART-2026-000008</b>',
-        'чохол на старлінк з ребрами+ сітка',
-        'Цвет Мультикам',
-        'Модель Gen 3 / Gen 4',
+        'Чохол Starlink ребро + сетка',
+        'Колір: Мультикам',
+        'Модель: Gen 3 / Gen 4',
+        'Кількість: 1',
         '+',
         'одеяло',
-        '2 шт',
+        'Кількість: 2',
+        '',
         'ТТН 20451566991757',
       ].join('\n'),
     )
