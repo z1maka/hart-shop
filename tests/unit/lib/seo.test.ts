@@ -162,10 +162,11 @@ describe('organizationJsonLd', () => {
     })
   })
 
-  it('links the shop’s YouTube channel and Instagram profile', () => {
+  it('links the shop’s YouTube channel, Instagram profile and OLX store', () => {
     expect(organizationJsonLd().sameAs).toEqual([
       'https://www.youtube.com/@gartshop2408',
       'https://www.instagram.com/gartshop2408/',
+      'https://hartshop.olx.ua/uk/home/',
     ])
   })
 })

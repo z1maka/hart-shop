@@ -28,7 +28,12 @@ export const HEADER_CHANNELS: readonly HeaderChannel[] = [
 
 // The shop's profiles that the header does not show; the Organization sameAs
 // lists them next to the YouTube channel, so answer engines tie them together.
-export const BRAND_PROFILE_URLS: readonly string[] = ['https://www.instagram.com/gartshop2408/']
+// The OLX store is the owner's (confirmed 17.12.2026); Bing ranks it for the
+// brand name, so it must read as the same shop, not a namesake.
+export const BRAND_PROFILE_URLS: readonly string[] = [
+  'https://www.instagram.com/gartshop2408/',
+  'https://hartshop.olx.ua/uk/home/',
+]
 
 // A channel without a real handle is hidden rather than shown as a promise
 // nobody can use.
