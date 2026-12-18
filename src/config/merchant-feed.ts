@@ -151,6 +151,11 @@ export const FEED_EXCLUDED_IMAGE_KEYS: readonly string[] = [
   'products/antyteploviziyna-kovdra-z-molle/5-a530d2ef.webp',
   // Winter tent: a machine gunner lies under it.
   'products/antyteploviziynyi-tent-250x150-zymovyi/8-80b32f51.webp',
+  // Winter MOLLE blanket: rifles under and beside it (owner, 18.12.2026).
+  'products/zymova-antyteploviziyna-kovdra-z-molle/3-38756f44.webp',
+  'products/zymova-antyteploviziyna-kovdra-z-molle/4-297e2a54.webp',
+  'products/zymova-antyteploviziyna-kovdra-z-molle/5-ca4ddec5.webp',
+  'products/zymova-antyteploviziyna-kovdra-z-molle/6-aaf6b175.webp',
   // Collages of several shots with captions and badges over them, which
   // Merchant Center treats as text overlays (owner, 7.11.2026). Starlink
   // 3-layer covers: multicam, olive, pixel, winter.
