@@ -5,6 +5,7 @@ import { META_CATALOG_CATEGORY_SLUGS } from '@/config/meta-catalog'
 import { PARTNER_FEED_CATEGORY_SLUGS } from '@/config/partner-feed'
 import { siteConfig } from '@/config/site'
 import { effectiveGoogleCategory } from '@/features/catalog/model/google-category'
+import { feedSpecsOf } from '@/features/catalog/model/continuous-use'
 import {
   advertisedImageKeyOf,
   feedItemOf,
@@ -202,7 +203,7 @@ function itemsOf<T>(
       product.categoryGoogleCategory,
     ),
     material: materialOf(product.specs),
-    details: productDetailsOf(product.specs),
+    details: productDetailsOf(feedSpecsOf(product.specs, product.categorySlug)),
     imageUrls: images.map((image) => image.url),
   }
   const imageUrlById = new Map(images.map((image) => [image.id, image.url]))
