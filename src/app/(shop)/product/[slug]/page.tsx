@@ -40,6 +40,10 @@ import { getProductReviewsOrNone, ProductRatingLine, ReviewsSection } from '@/fe
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd, videoJsonLd } from '@/lib/seo'
 import { siteConfig } from '@/config/site'
 import { featuredVideoOf, isoDuration } from '@/features/catalog/model/product-video'
+import {
+  continuousUseNoticeOf,
+  type ContinuousUseNotice,
+} from '@/features/catalog/model/continuous-use'
 import { requestedColorOf } from '@/features/catalog/model/requested-color'
 import { cn } from '@/lib/utils'
 import { decodeSlugParam } from '@/lib/slug'
@@ -356,6 +360,7 @@ async function BuyPanel({
 }) {
   const t = await getTranslations('pdp')
   const customItem = customOrderItemOf(product)
+  const continuousUse = continuousUseNoticeOf(product.specs, product.categorySlug)
 
   return (
     <div>
@@ -412,8 +417,32 @@ async function BuyPanel({
         </p>
       ) : null}
 
+      {continuousUse ? <ContinuousUseNote notice={continuousUse} /> : null}
+
       <TrustRow />
     </div>
+  )
+}
+
+// Right under the button, so the buyer reads the limit before ordering one
+// cover for a position that runs all day (owner, 20.12.2026).
+async function ContinuousUseNote({ notice }: { readonly notice: ContinuousUseNotice }) {
+  const t = await getTranslations('pdp.continuousUse')
+
+  return (
+    <aside className="mb-5 rounded-card border border-subtle border-l-4 border-l-khaki bg-accent-tint px-4 py-3.5">
+      <p className="mb-1 flex flex-wrap items-baseline gap-x-2 text-meta">
+        <span className="text-muted">{t('label')}</span>
+        <span className="font-semibold text-ink">{notice.limit}</span>
+      </p>
+      <p className="mb-1.5 text-meta leading-relaxed text-muted">{t(`${notice.copy}.body`)}</p>
+      <Link
+        href={`/guides/${notice.guideSlug}/`}
+        className="text-meta font-medium text-accent underline-offset-4 hover:underline"
+      >
+        {t(`${notice.copy}.link`)}
+      </Link>
+    </aside>
   )
 }
 
