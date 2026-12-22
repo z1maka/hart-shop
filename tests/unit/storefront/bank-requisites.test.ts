@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BankAccountDraftSchema,
   bankMfo,
+  isAccountHeldBy,
   parseRequisitesSnapshot,
   paymentPurpose,
 } from '@/config/requisites'
@@ -36,6 +37,13 @@ describe('BankAccountDraftSchema', () => {
     expect(refuses({ taxId: '12345' })).toBe(false)
     expect(refuses({ bankEdrpou: '' })).toBe(false)
     expect(refuses({ name: '' })).toBe(false)
+  })
+})
+
+describe('isAccountHeldBy', () => {
+  it('tells the seller’s own account from one held by another ФОП', () => {
+    expect(isAccountHeldBy(DRAFT, '3251211798')).toBe(true)
+    expect(isAccountHeldBy(DRAFT, '3172012013')).toBe(false)
   })
 })
 

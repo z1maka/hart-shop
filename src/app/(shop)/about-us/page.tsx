@@ -7,6 +7,7 @@ import { getActiveBankAccount } from '@/features/billing'
 import { getTranslations } from 'next-intl/server'
 import { ABOUT_COLLAGE } from '@/config/about'
 import { COMPANY, SELLER_REGISTRY_LINKS } from '@/config/company'
+import { isAccountHeldBy } from '@/config/requisites'
 import { organizationJsonLd, webPageJsonLd } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
@@ -190,6 +191,11 @@ async function SellerAccount() {
       <dt className="text-muted">{t('sellerPayee')}</dt>
       <dd className="text-ink">
         {requisites.recipient} · {requisites.taxId}
+        {!isAccountHeldBy(requisites, COMPANY.taxId) && (
+          <p className="mt-1 max-w-[72ch] leading-relaxed text-muted">
+            {t('sellerPayeeNote', { payee: requisites.recipient, seller: COMPANY.legalName })}
+          </p>
+        )}
       </dd>
       <dt className="text-muted">{t('sellerIban')}</dt>
       <dd className="font-mono tracking-[0.02em] break-all text-ink">{requisites.ibanGrouped}</dd>

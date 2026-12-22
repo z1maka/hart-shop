@@ -36,6 +36,15 @@ export function bankMfo(requisites: BankRequisites): string {
   return mfoOfUaIban(requisites.iban)
 }
 
+// The owner may switch to an account held by another ФОП; the shop then has to
+// say why the payee is not the seller.
+export function isAccountHeldBy(
+  requisites: Pick<BankRequisites, 'taxId'>,
+  taxId: string,
+): boolean {
+  return requisites.taxId === taxId
+}
+
 export function paymentPurpose(orderNumber: string): string {
   return `Оплата за замовлення ${orderNumber}`
 }
