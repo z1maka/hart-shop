@@ -107,11 +107,11 @@ export const FEED_TITLE_OVERRIDES: ReadonlyMap<string, string> = new Map([
   ],
   [
     'samookholodzhuvalnyi-chokhol-na-starlink-z-3d-sitkoiu-osinnii',
-    'Антитепловізійний маскувальний чохол на Starlink з 3D-сіткою, самоохолоджувальний, осінній',
+    'Антитепловізійний маскувальний чохол на Starlink з 3D-сіткою, самоохолоджувальний',
   ],
   [
     'samookholodzhuvalnyi-chokhol-na-starlink-z-3d-sitkoiu-osinnii-piksel',
-    'Антитепловізійний маскувальний чохол на Starlink з 3D-сіткою, самоохолоджувальний, осінній, піксель',
+    'Антитепловізійний маскувальний чохол на Starlink з 3D-сіткою, самоохолоджувальний, піксель',
   ],
   [
     'zymovyi-chokhol-na-starlink-z-3d-sitkoiu',
