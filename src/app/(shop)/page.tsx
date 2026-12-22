@@ -20,6 +20,7 @@ import {
   HOME_TILES,
   type HomeTileImage,
 } from '@/config/home'
+import { SITE_VERIFICATION_META } from '@/config/site-verification'
 import { GUIDES } from '@/content/guides'
 import {
   FaqList,
@@ -43,6 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: t('home.title') },
     description: t('home.description'),
     alternates: { canonical: '/' },
+    other: SITE_VERIFICATION_META,
   }
 }
 
