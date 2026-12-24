@@ -52,12 +52,12 @@ describe('the upload file', () => {
     )
   })
 
-  it('values a bulk order at two covers', () => {
-    const fourCovers = { ...SALE, totalCents: 1_160_000 }
+  it('values a bulk order at four covers', () => {
+    const sixCovers = { ...SALE, totalCents: 1_740_000 }
 
-    const [, row] = toGoogleAdsConversionsCsv([fourCovers], 'Server purchase').split('\n')
+    const [, row] = toGoogleAdsConversionsCsv([sixCovers], 'Server purchase').split('\n')
 
-    expect(row).toContain(',5800.00,UAH,')
+    expect(row).toContain(',11600.00,UAH,')
   })
 
   it('puts an iPhone click in the column of its kind', () => {
@@ -118,12 +118,12 @@ describe('the Data Manager event', () => {
     expect(toDataManagerSaleEvent({ ...SALE, totalCents: 289_950 })?.conversionValue).toBe(2_899.5)
   })
 
-  it('values a bulk order at two covers, as the CSV row does', () => {
-    expect(toDataManagerSaleEvent({ ...SALE, totalCents: 1_160_000 })?.conversionValue).toBe(5_800)
+  it('values a bulk order at four covers, as the CSV row does', () => {
+    expect(toDataManagerSaleEvent({ ...SALE, totalCents: 1_740_000 })?.conversionValue).toBe(11_600)
   })
 
-  it('reports two covers in full', () => {
-    expect(toDataManagerSaleEvent({ ...SALE, totalCents: 580_000 })?.conversionValue).toBe(5_800)
+  it('reports four covers in full', () => {
+    expect(toDataManagerSaleEvent({ ...SALE, totalCents: 1_160_000 })?.conversionValue).toBe(11_600)
   })
 
   it('leaves out an order whose stored click is not one', () => {
