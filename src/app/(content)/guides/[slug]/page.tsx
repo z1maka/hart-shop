@@ -1,10 +1,18 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { JsonLd } from '@/components/JsonLd'
 import { siteConfig } from '@/config/site'
-import { findGuide, GUIDES, type Guide, type GuideLink, type GuideSection } from '@/content/guides'
+import {
+  findGuide,
+  GUIDE_IMAGE_SIZE,
+  GUIDES,
+  type Guide,
+  type GuideLink,
+  type GuideSection,
+} from '@/content/guides'
 import { getPublishedProductSlugs } from '@/features/catalog'
 import { FaqList } from '@/features/catalog/ui/FaqList'
 import { formatDateUk } from '@/lib/datetime'
@@ -24,6 +32,13 @@ export async function generateMetadata({ params }: PageProps<'/guides/[slug]'>):
     title: guide.seoTitle,
     description: guide.description,
     alternates: { canonical: `/guides/${guide.slug}/` },
+    openGraph: {
+      title: guide.seoTitle,
+      description: guide.description,
+      type: 'article',
+      images: [{ ...guide.image, ...GUIDE_IMAGE_SIZE }],
+    },
+    twitter: { card: 'summary_large_image', images: [guide.image] },
   }
 }
 
@@ -47,6 +62,7 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
             headline: guide.title,
             description: guide.description,
             path,
+            imagePath: guide.image.url,
             publishedAt: guide.publishedAt,
             updatedAt: guide.updatedAt,
           }),
@@ -73,6 +89,14 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
         <time dateTime={guide.updatedAt}>{formatDateUk(new Date(guide.updatedAt))}</time>
       </p>
       <p className="mb-8 text-reading leading-relaxed text-pretty text-muted">{guide.lead}</p>
+      <Image
+        src={guide.image.url}
+        alt={guide.image.alt}
+        {...GUIDE_IMAGE_SIZE}
+        sizes="(max-width: 860px) 100vw, 810px"
+        priority
+        className="mb-10 h-auto w-full rounded-card"
+      />
 
       {guide.sections.map((section) => (
         <GuideSectionView key={section.heading} section={section} />

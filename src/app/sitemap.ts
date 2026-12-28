@@ -65,6 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...GUIDES.map((guide) => ({
       path: `/guides/${guide.slug}/`,
       lastModified: new Date(guide.updatedAt),
+      images: [absolute(guide.image.url)],
       priority: PAGE_PRIORITY,
     })),
   ]

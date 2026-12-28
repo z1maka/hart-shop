@@ -281,15 +281,13 @@ export type ArticleJsonLdInput = {
   readonly headline: string
   readonly description: string
   readonly path: string
+  readonly imagePath: string
   readonly publishedAt: string
   readonly updatedAt: string
 }
 
-// Google's Article result wants an image and a publisher logo as an
-// ImageObject; the site's Open Graph card stands in for guides without a
-// picture of their own.
-const ARTICLE_IMAGE_PATH = '/opengraph-image.png'
-
+// Google's Article result wants the article's own image and a publisher logo
+// as an ImageObject.
 export function articleJsonLd(input: ArticleJsonLdInput): JsonLdNode {
   return {
     '@context': SCHEMA_CONTEXT,
@@ -297,7 +295,7 @@ export function articleJsonLd(input: ArticleJsonLdInput): JsonLdNode {
     headline: input.headline,
     description: input.description,
     inLanguage: 'uk',
-    image: [absoluteUrl(ARTICLE_IMAGE_PATH)],
+    image: [absoluteUrl(input.imagePath)],
     mainEntityOfPage: absoluteUrl(input.path),
     datePublished: input.publishedAt,
     dateModified: input.updatedAt,
