@@ -173,7 +173,13 @@ export async function CatalogBrowser({
           </div>
 
           {catalog.items.length > 0 ? (
-            <ProductGrid products={catalog.items} priorityCount={3} highlightColors={colors} />
+            <ProductGrid
+              products={catalog.items}
+              // Under the category tiles the full list starts below the fold.
+              priorityCount={categorySlug ? 3 : 0}
+              highlightColors={colors}
+              track="catalog"
+            />
           ) : (
             <div className="rounded-card border border-subtle bg-surface p-10 text-center">
               <p className="text-body text-muted">{t('empty')}</p>
