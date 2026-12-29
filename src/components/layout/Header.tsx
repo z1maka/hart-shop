@@ -74,6 +74,11 @@ const CUSTOM_ORDER_CTA_CLASS = cn(
 // streaming in later never moves the page under it.
 const HEADER_ROW_HEIGHT = 'h-17 sm:h-18 lg:h-17.5'
 
+// The full-size logo, three controls and the cart count need 372px. Narrower
+// phones get a smaller logo, or the page scrolls sideways. `!` because the
+// Wordmark fixes its size inline.
+const LOGO_SMALL_PHONE_CLASS = 'max-[379px]:h-7.5! max-[379px]:w-32!'
+
 const NAV_GROUP_KEYS: Record<string, string> = {
   Concealment: 'concealment',
   Equipment: 'equipment',
@@ -128,9 +133,14 @@ export async function Header({ categories, cartCount, search }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b-[3px] border-header-line bg-header">
-      <div className={cn('flex flex-nowrap items-center gap-x-3 px-4 sm:px-7', HEADER_ROW_HEIGHT)}>
+      <div
+        className={cn(
+          'flex flex-nowrap items-center gap-x-3 px-4 max-[379px]:gap-x-2 max-[379px]:px-2.5 sm:px-7',
+          HEADER_ROW_HEIGHT,
+        )}
+      >
         <Link href="/" aria-label={`${siteConfig.name} home`} className="shrink-0">
-          <Wordmark isEager />
+          <Wordmark isEager className={LOGO_SMALL_PHONE_CLASS} />
         </Link>
 
         <nav className="ml-3 hidden items-center gap-x-0.5 lg:flex">

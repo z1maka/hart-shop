@@ -33,7 +33,7 @@ export async function ReviewsSection({ productSlug }: ReviewsSectionProps) {
         <p className="text-meta text-faint">{t('moderationNote')}</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="grid gap-4">
           {summary.count > 0 ? (
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-card bg-header px-5.5 py-5">
