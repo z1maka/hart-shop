@@ -5,6 +5,7 @@ import { ExpandableText } from '@/components/ui/ExpandableText'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { getCategories } from '@/features/catalog'
 import { CatalogBrowser, type ShopSearchParams } from '@/features/catalog/ui/CatalogBrowser'
+import { CategoryTiles } from '@/features/catalog/ui/CategoryTiles'
 import { getTranslations } from 'next-intl/server'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,10 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ShopIndexPage({ searchParams }: PageProps<'/shop'>) {
-  const [pageT, navT, filtersT] = await Promise.all([
+  const [pageT, navT, filtersT, categories] = await Promise.all([
     getTranslations('shopPage'),
     getTranslations('nav'),
     getTranslations('filters'),
+    getCategories(),
   ])
 
   return (
@@ -42,6 +44,8 @@ export default async function ShopIndexPage({ searchParams }: PageProps<'/shop'>
           className="max-w-[64ch] text-body leading-relaxed text-muted"
         />
       </header>
+
+      <CategoryTiles categories={categories} />
 
       <Suspense fallback={<Skeleton className="h-[560px] w-full rounded-card" />}>
         <CatalogContent searchParams={searchParams} />

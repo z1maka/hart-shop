@@ -12,6 +12,7 @@ import { cardImageFor, type ProductCardView } from '@/features/catalog/model/pro
 import { COLOR_PARAM } from '@/features/catalog/model/requested-color'
 import { formatAverage, RatingStars } from '@/features/reviews'
 import { formatPrice } from '@/lib/money'
+import { cn } from '@/lib/utils'
 
 export type ProductCardLayout = 'grid' | 'compact'
 
@@ -20,6 +21,8 @@ type ProductCardProps = {
   readonly isPriority?: boolean
   readonly highlightColors?: readonly string[]
   readonly layout?: ProductCardLayout
+  // Two cards share a phone's width, so each one gets tighter there.
+  readonly isPairedOnPhone?: boolean
 }
 
 // The widest a card gets at each viewport, whether it sits in the home rail
@@ -28,12 +31,14 @@ type ProductCardProps = {
 // are where the grid adds a column, which is always the later of the two.
 const CARD_IMAGE_SIZES =
   '(min-width: 1440px) 261px, (min-width: 1076px) calc(25vw - 29px), (min-width: 816px) calc(33.3vw - 32px), (min-width: 640px) calc(50vw - 38px), calc(100vw - 56px)'
+const PAIRED_CARD_IMAGE_SIZES = CARD_IMAGE_SIZES.replace('calc(100vw - 56px)', 'calc(50vw - 33px)')
 
 export async function ProductCard({
   product,
   isPriority = false,
   highlightColors = [],
   layout = 'grid',
+  isPairedOnPhone = false,
 }: ProductCardProps) {
   const t = await getTranslations('product')
   const colorsT = await getTranslations('colors')
@@ -59,7 +64,7 @@ export async function ProductCard({
             src={image.url}
             alt={image.alt}
             fill
-            sizes={CARD_IMAGE_SIZES}
+            sizes={isPairedOnPhone ? PAIRED_CARD_IMAGE_SIZES : CARD_IMAGE_SIZES}
             loading={isPriority ? 'eager' : 'lazy'}
             fetchPriority={isPriority ? 'high' : 'auto'}
             className="object-cover"
@@ -70,12 +75,19 @@ export async function ProductCard({
         ) : null}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-3.5">
+      <div className={cn('flex flex-1 flex-col gap-1.5 p-3.5', isPairedOnPhone && 'max-sm:p-2.5')}>
         {product.metaLine ? (
           <p className="text-caption font-medium text-faint">{product.metaLine}</p>
         ) : null}
 
-        <h3 className="text-small leading-[1.35] font-semibold text-ink">
+        <h3
+          className={cn(
+            'text-small leading-[1.35] font-semibold text-ink',
+            // «Самоохолоджувальний» alone is as wide as a paired card.
+            isPairedOnPhone &&
+              'wrap-break-word hyphens-auto [hyphenate-limit-chars:15] max-sm:text-meta',
+          )}
+        >
           <Link href={productHref(product.slug, matchedColors)} className="hover:text-accent">
             {product.title}
           </Link>
@@ -99,7 +111,10 @@ export async function ProductCard({
               <ColorSwatch key={color} name={color} isSelected={matchedColors.includes(color)} />
             ))}
             {orderedColors.length > 0 && product.sizeChoice ? (
-              <span aria-hidden className="mx-0.5 h-3.5 w-px bg-subtle" />
+              <span
+                aria-hidden
+                className={cn('mx-0.5 h-3.5 w-px bg-subtle', isPairedOnPhone && 'max-sm:hidden')}
+              />
             ) : null}
             {product.sizeChoice ? <CardSizeLabels choice={product.sizeChoice} /> : null}
             {matchedColors.length > 0 ? (

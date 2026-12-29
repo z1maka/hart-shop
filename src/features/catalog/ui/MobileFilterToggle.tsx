@@ -26,7 +26,8 @@ export function MobileFilterToggle({
 
   return (
     <div className="w-full min-w-0 lg:w-[250px] lg:flex-none">
-      <div className="flex gap-2 lg:hidden">
+      {/* Side by side, the sort's label does not fit under 360px. */}
+      <div className="flex gap-2 max-[359px]:flex-col lg:hidden">
         <button
           type="button"
           onClick={() => setIsOpen((current) => !current)}

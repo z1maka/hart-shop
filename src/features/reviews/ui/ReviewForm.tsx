@@ -79,7 +79,11 @@ export function ReviewForm({ productSlug }: ReviewFormProps) {
         <span id={ratingId} className="mb-1.5 block text-meta font-medium text-muted">
           {t('rating')}
         </span>
-        <div role="radiogroup" aria-labelledby={ratingId} className="flex items-center gap-1">
+        <div
+          role="radiogroup"
+          aria-labelledby={ratingId}
+          className="flex flex-wrap items-center gap-1"
+        >
           {STAR_POSITIONS.map((position) => (
             <button
               key={position}

@@ -58,7 +58,7 @@ async function CartContents() {
   // the column under a short list instead of leaving it empty; on a phone they
   // come after the panel and never push the phone field down.
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr]">
       <div className="overflow-hidden rounded-card border border-subtle bg-raised">
         {cart.lines.map((line) => (
           <article

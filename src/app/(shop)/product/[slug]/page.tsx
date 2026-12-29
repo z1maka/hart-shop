@@ -361,7 +361,7 @@ async function BuyPanel({
   return (
     <div>
       <p className="mb-2.5 text-meta font-medium text-khaki-ink">{product.kicker}</p>
-      <h1 className="mb-2.5 font-display text-[clamp(1.75rem,3.2vw,2.375rem)] leading-[1.08] font-semibold tracking-[0.01em] text-balance text-ink">
+      <h1 className="mb-2.5 font-display text-[clamp(1.75rem,3.2vw,2.375rem)] leading-[1.08] font-semibold tracking-[0.01em] text-balance wrap-break-word hyphens-auto text-ink [hyphenate-limit-chars:15]">
         {product.title}
       </h1>
       <Suspense fallback={null}>
