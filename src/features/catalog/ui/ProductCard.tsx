@@ -94,14 +94,25 @@ export async function ProductCard({
         </h3>
 
         {product.rating ? (
-          <p className="flex items-center gap-1.5 text-caption text-muted">
+          <p
+            className={cn(
+              'flex items-center gap-1.5 text-caption text-muted',
+              // The stars, the mark and the count do not fit a paired card.
+              isPairedOnPhone && 'max-sm:flex-wrap max-sm:gap-y-0.5',
+            )}
+          >
             <RatingStars
               rating={Math.round(product.rating.average)}
               label={reviewsT('ratingAria', { rating: formatAverage(product.rating.average) })}
               size="sm"
             />
             <span className="font-medium text-ink">{formatAverage(product.rating.average)}</span>
-            <span>· {reviewsT('count', { count: product.rating.count })}</span>
+            <span>
+              <span aria-hidden className={cn(isPairedOnPhone && 'max-sm:hidden')}>
+                ·{' '}
+              </span>
+              {reviewsT('count', { count: product.rating.count })}
+            </span>
           </p>
         ) : null}
 
