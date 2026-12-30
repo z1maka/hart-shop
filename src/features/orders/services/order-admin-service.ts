@@ -15,6 +15,7 @@ import {
   canTransition,
   packsWithTrackingNumber,
   recordsPayment,
+  voidsLiveDeliveryNote,
   voidsLiveInvoice,
 } from '@/features/orders/model/status-flow'
 import { orderRepository } from '@/features/orders/repository/order-repository'
@@ -75,8 +76,12 @@ export const orderAdminService = {
     const shouldStampPayment =
       recordsPayment(order.paymentRoute as PaymentRoute, next) && !order.paidAt
     const paidAt = shouldStampPayment ? new Date() : undefined
-    if (voidsLiveInvoice(next, order.paidAt)) {
-      await orderRepository.cancelVoidingInvoice(orderId)
+    const voided = {
+      invoice: voidsLiveInvoice(next, order.paidAt),
+      deliveryNote: voidsLiveDeliveryNote(order.status, next),
+    }
+    if (voided.invoice || voided.deliveryNote) {
+      await orderRepository.closeVoidingPapers(orderId, next, voided)
     } else {
       await orderRepository.updateStatus(orderId, next, paidAt)
     }

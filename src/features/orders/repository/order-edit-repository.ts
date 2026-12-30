@@ -1,13 +1,22 @@
 import { and, asc, eq, ilike, or, sql } from 'drizzle-orm'
 import type { BankAccountDraft } from '@/config/requisites'
 import {
+  DeliveryNoteStatus,
   InvoiceStatus,
   PaymentRoute,
   ProductStatus,
   type OrderStatus,
   type SalesChannel,
 } from '@/db/enums'
-import { invoices, orderItems, orders, productImages, productVariants, products } from '@/db/schema'
+import {
+  deliveryNotes,
+  invoices,
+  orderItems,
+  orders,
+  productImages,
+  productVariants,
+  products,
+} from '@/db/schema'
 import { wholesaleTierOf } from '@/features/catalog/model/pricing'
 import { linePricingFor, type ChannelPricedProduct } from '@/features/orders/model/channel-pricing'
 import {
@@ -59,6 +68,8 @@ export type EditedTotals = {
   readonly totalCents: number
   // The invoice the edit made stale and voided; null when none was live.
   readonly voidedInvoiceNumber: number | null
+  // The same for the delivery note.
+  readonly voidedDeliveryNoteNumber: number | null
 }
 
 // A variant the admin can put in an order: on sale on the site right now.
@@ -99,6 +110,8 @@ export type SwitchedPayment = {
   readonly status: OrderStatus
   // The invoice a move away from the transfer voided; null when none was live.
   readonly voidedInvoiceNumber: number | null
+  // The same for the delivery note.
+  readonly voidedDeliveryNoteNumber: number | null
 }
 
 export const orderEditRepository = {
@@ -162,7 +175,16 @@ export const orderEditRepository = {
 
       const isLeavingTransfer = order.paymentRoute === PaymentRoute.BankTransfer
       const voidedInvoiceNumber = isLeavingTransfer ? await voidLiveInvoice(tx, orderId) : null
-      return { from: order.paymentRoute, to: change.to, status, voidedInvoiceNumber }
+      const voidedDeliveryNoteNumber = isLeavingTransfer
+        ? await voidLiveDeliveryNote(tx, orderId)
+        : null
+      return {
+        from: order.paymentRoute,
+        to: change.to,
+        status,
+        voidedInvoiceNumber,
+        voidedDeliveryNoteNumber,
+      }
     })
   },
 
@@ -216,12 +238,14 @@ export const orderEditRepository = {
       // Saved unchanged, the invoice still matches and stays live.
       const isChanged = changes.size > 0 || totalCents !== order.totalCents
       const voidedInvoiceNumber = isChanged ? await voidLiveInvoice(tx, orderId) : null
+      const voidedDeliveryNoteNumber = isChanged ? await voidLiveDeliveryNote(tx, orderId) : null
 
       return {
         previousTotalCents: order.totalCents,
         subtotalCents,
         totalCents,
         voidedInvoiceNumber,
+        voidedDeliveryNoteNumber,
       }
     })
   },
@@ -446,6 +470,19 @@ async function voidLiveInvoice(tx: Transaction, orderId: string): Promise<number
     .set({ status: InvoiceStatus.Void })
     .where(and(eq(invoices.orderId, orderId), eq(invoices.status, InvoiceStatus.Issued)))
     .returning({ number: invoices.number })
+
+  return voided?.number ?? null
+}
+
+// The delivery note lists the same lines, so it goes stale the same way.
+async function voidLiveDeliveryNote(tx: Transaction, orderId: string): Promise<number | null> {
+  const [voided] = await tx
+    .update(deliveryNotes)
+    .set({ status: DeliveryNoteStatus.Void })
+    .where(
+      and(eq(deliveryNotes.orderId, orderId), eq(deliveryNotes.status, DeliveryNoteStatus.Issued)),
+    )
+    .returning({ number: deliveryNotes.number })
 
   return voided?.number ?? null
 }

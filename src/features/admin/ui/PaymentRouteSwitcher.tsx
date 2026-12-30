@@ -24,7 +24,7 @@ const SWITCH_NOTES: Partial<Record<PaymentRoute, string>> = {
   [PaymentRoute.BankTransfer]:
     'Заказ станет «Ожидает оплаты», в нём появятся реквизиты активного счёта, а наложенный платёж и предоплата уберутся. Дальше выставьте счёт и отправьте покупателю ссылку. Самому покупателю ничего не отправляется.',
   [PaymentRoute.CashOnDelivery]:
-    'Реквизиты из заказа уберутся, выставленный счёт будет аннулирован. Посылку покупатель оплатит при получении. Самому покупателю ничего не отправляется.',
+    'Реквизиты из заказа уберутся, выставленный счёт и видаткова накладная будут аннулированы. Посылку покупатель оплатит при получении. Самому покупателю ничего не отправляется.',
 }
 
 // A buyer who changed their mind about paying: cash on delivery to a
@@ -46,9 +46,17 @@ export function PaymentRouteSwitcher({ orderId, target }: PaymentRouteSwitcherPr
         setError(errorText(result.error))
         return
       }
-      const voided = result.data.voidedInvoiceNumber
+      const { voidedInvoiceNumber, voidedDeliveryNoteNumber } = result.data
       setNotice(
-        voided ? `Способ оплаты изменён. Счёт № ${voided} аннулирован.` : 'Способ оплаты изменён.',
+        [
+          'Способ оплаты изменён.',
+          voidedInvoiceNumber ? `Счёт № ${voidedInvoiceNumber} аннулирован.` : null,
+          voidedDeliveryNoteNumber
+            ? `Видаткова накладная № ${voidedDeliveryNoteNumber} аннулирована.`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' '),
       )
       router.refresh()
     })

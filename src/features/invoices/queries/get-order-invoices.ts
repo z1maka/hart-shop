@@ -74,7 +74,7 @@ export async function getOrderInvoices(
 }
 
 // Only a partner order carries a partner (the orders table checks it).
-async function prefillOf(resellerId: string | null): Promise<InvoiceParty> {
+export async function prefillOf(resellerId: string | null): Promise<InvoiceParty> {
   if (!resellerId) return BLANK_BUYER
 
   const reseller = await resellerService.find(resellerId)

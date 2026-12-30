@@ -34,6 +34,7 @@ import {
   type NotificationKind,
   type NotificationStatus,
   SalesChannel,
+  type DeliveryNoteStatus,
   type InvoiceStatus,
   type SettlementLineKind,
   type SettlementStatus,
@@ -781,6 +782,41 @@ export const invoices = pgTable(
       .on(table.orderId)
       .where(sql`${table.status} = 'issued'`),
     index('invoices_order_created_at_idx').on(table.orderId, table.createdAt),
+  ],
+)
+
+// A delivery note («видаткова накладна») for an order paid by transfer: what
+// was handed over, to whom and at what price. A snapshot like the invoice.
+// The number is the admin's to set — the form offers the next one — so there
+// is no sequence behind it.
+export const deliveryNotes = pgTable(
+  'delivery_notes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    number: integer('number').notNull(),
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'restrict' }),
+    status: text('status').$type<DeliveryNoteStatus>().notNull(),
+    // On the shop's clock (Kyiv).
+    issuedOn: date('issued_on').notNull(),
+    buyer: jsonb('buyer').$type<InvoiceParty>().notNull(),
+    seller: jsonb('seller').$type<InvoiceSeller>().notNull(),
+    lines: jsonb('lines').$type<readonly InvoiceLineSnapshot[]>().notNull(),
+    totalCents: integer('total_cents').notNull(),
+    // What it was made out on: the invoice or the order; null for a partner
+    // order that has neither an invoice nor the partner's own number.
+    basis: text('basis'),
+    createdAt,
+  },
+  (table) => [
+    uniqueIndex('delivery_notes_number_key').on(table.number),
+    // One live note per order; the voided ones stay beside it.
+    uniqueIndex('delivery_notes_order_issued_key')
+      .on(table.orderId)
+      .where(sql`${table.status} = 'issued'`),
+    index('delivery_notes_order_created_at_idx').on(table.orderId, table.createdAt),
+    check('delivery_notes_number_positive_check', sql`${table.number} > 0`),
   ],
 )
 

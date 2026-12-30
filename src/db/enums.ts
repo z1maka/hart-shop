@@ -182,6 +182,15 @@ export const InvoiceStatus = {
 
 export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus]
 
+// A delivery note («видаткова накладна») follows the invoice's rule: once
+// voided it stays on record, and its number is not given out again.
+export const DeliveryNoteStatus = {
+  Issued: 'issued',
+  Void: 'void',
+} as const
+
+export type DeliveryNoteStatus = (typeof DeliveryNoteStatus)[keyof typeof DeliveryNoteStatus]
+
 // A settlement with the workshop: made out from the collected parcels, then
 // closed when the workshop has paid the shop its share (owner, 07.11.2026).
 // Only a settlement still waiting for the money can be deleted.

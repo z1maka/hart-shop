@@ -12,7 +12,7 @@ import {
 import { db } from '@/lib/db'
 import { InvoiceNotIssuableError, OrderNotFoundError } from '@/lib/errors'
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 export type InvoiceRow = {
   readonly id: string
@@ -69,22 +69,7 @@ export const invoiceRepository = {
       await lockIssuableOrder(tx, issue.orderId)
       if (await hasLiveInvoice(tx, issue.orderId)) return null
 
-      const items = await tx
-        .select({
-          sku: orderItems.sku,
-          productTitle: orderItems.productTitle,
-          variantLabel: orderItems.variantLabel,
-          quantity: orderItems.quantity,
-          unitPriceCents: orderItems.unitPriceCents,
-        })
-        .from(orderItems)
-        .where(eq(orderItems.orderId, issue.orderId))
-      const lines = items.map((item) => ({
-        sku: item.sku,
-        name: invoiceLineName(item.productTitle, item.variantLabel),
-        quantity: item.quantity,
-        unitPriceCents: item.unitPriceCents,
-      }))
+      const lines = await orderLineSnapshots(tx, issue.orderId)
       const number = await nextNumber(tx)
 
       const [row] = await tx
@@ -143,6 +128,29 @@ async function lockIssuableOrder(tx: Transaction, orderId: string): Promise<void
 
   const block = invoiceBlockOf(order)
   if (block) throw new InvoiceNotIssuableError(orderId, block)
+}
+
+// The order's lines as a paper copies them.
+export async function orderLineSnapshots(
+  tx: Transaction,
+  orderId: string,
+): Promise<InvoiceLineSnapshot[]> {
+  const items = await tx
+    .select({
+      sku: orderItems.sku,
+      productTitle: orderItems.productTitle,
+      variantLabel: orderItems.variantLabel,
+      quantity: orderItems.quantity,
+      unitPriceCents: orderItems.unitPriceCents,
+    })
+    .from(orderItems)
+    .where(eq(orderItems.orderId, orderId))
+  return items.map((item) => ({
+    sku: item.sku,
+    name: invoiceLineName(item.productTitle, item.variantLabel),
+    quantity: item.quantity,
+    unitPriceCents: item.unitPriceCents,
+  }))
 }
 
 async function hasLiveInvoice(tx: Transaction, orderId: string): Promise<boolean> {

@@ -21,6 +21,7 @@ import {
 } from 'drizzle-orm'
 import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import {
+  deliveryNotes,
   invoices,
   orderItems,
   orderNotifications,
@@ -30,6 +31,7 @@ import {
   resellers,
 } from '@/db/schema'
 import {
+  DeliveryNoteStatus,
   InvoiceStatus,
   type Locale,
   type NotificationKind,
@@ -483,17 +485,34 @@ export const orderRepository = {
       .where(eq(orders.id, orderId))
   },
 
-  // Together, so a cancelled order never keeps an invoice that reads as live.
-  async cancelVoidingInvoice(orderId: string): Promise<void> {
+  // Together, so a closed order never keeps a paper that reads as live.
+  async closeVoidingPapers(
+    orderId: string,
+    status: OrderStatus,
+    voided: { readonly invoice: boolean; readonly deliveryNote: boolean },
+  ): Promise<void> {
     await db.transaction(async (tx) => {
       await tx
         .update(orders)
-        .set({ status: OrderStatus.Cancelled, updatedAt: new Date() })
+        .set({ status, updatedAt: new Date(), ...collectedAtOf(status) })
         .where(eq(orders.id, orderId))
-      await tx
-        .update(invoices)
-        .set({ status: InvoiceStatus.Void })
-        .where(and(eq(invoices.orderId, orderId), eq(invoices.status, InvoiceStatus.Issued)))
+      if (voided.invoice) {
+        await tx
+          .update(invoices)
+          .set({ status: InvoiceStatus.Void })
+          .where(and(eq(invoices.orderId, orderId), eq(invoices.status, InvoiceStatus.Issued)))
+      }
+      if (voided.deliveryNote) {
+        await tx
+          .update(deliveryNotes)
+          .set({ status: DeliveryNoteStatus.Void })
+          .where(
+            and(
+              eq(deliveryNotes.orderId, orderId),
+              eq(deliveryNotes.status, DeliveryNoteStatus.Issued),
+            ),
+          )
+      }
     })
   },
 
