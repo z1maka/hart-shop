@@ -18,6 +18,7 @@ import {
   CONTACT_PREFERENCE_RU,
   messengerWebChatUrl,
 } from '@/features/orders/model/contact-preference'
+import { trafficLabel } from '@/features/orders/model/traffic-labels'
 import { deliverNotification, skipNotification } from '@/features/orders/services/notification-log'
 import { env } from '@/lib/env'
 import { isTelegramConfigured, sendTelegramDocument, sendTelegramMessage } from '@/lib/telegram'
@@ -46,6 +47,7 @@ export const orderTelegram = {
       `Доставка: ${escapeHtml([address.line1, address.city].filter(Boolean).join(', '))}`,
       `Перевозчик: ${escapeHtml(input.carrierName)}`,
       `Оплата: ${paymentMethodRu(order.paymentRoute, order.paymentProvider)}`,
+      sourceLine(order),
       ...(order.customerNote ? ['', `Комментарий: ${escapeHtml(order.customerNote)}`] : []),
       '',
       'Товары:',
@@ -129,4 +131,13 @@ function contactLine(order: OrderRow): string {
   const label = `<b>Связь: ${CONTACT_PREFERENCE_RU[order.contactPreference]}</b>`
   const chatUrl = messengerWebChatUrl(order.contactPreference, order.shippingAddress.phone)
   return chatUrl ? `${label} · <a href="${escapeHtml(chatUrl)}">открыть чат</a>` : label
+}
+
+// Where the buyer came from, in the words of the admin's channel report. The
+// campaign in it comes from the visitor's link, so it is escaped.
+function sourceLine(order: OrderRow): string {
+  const traffic = order.trafficSource
+    ? { source: order.trafficSource, detail: order.trafficDetail }
+    : null
+  return `Источник: ${escapeHtml(trafficLabel(traffic))}`
 }

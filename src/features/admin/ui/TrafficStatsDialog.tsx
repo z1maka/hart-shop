@@ -3,7 +3,10 @@
 import { useState, useTransition } from 'react'
 import { getWeekTrafficAction } from '@/features/admin/actions/order-actions'
 import { errorText } from '@/features/admin/ui/messages'
-import { TRAFFIC_SOURCE_LABELS, UNKNOWN_TRAFFIC_LABEL } from '@/features/admin/ui/traffic-labels'
+import {
+  TRAFFIC_SOURCE_LABELS,
+  UNKNOWN_TRAFFIC_LABEL,
+} from '@/features/orders/model/traffic-labels'
 import { useLatestRequest } from '@/features/admin/ui/use-latest-request'
 import type { TrafficWeek, TrafficWeekView } from '@/features/orders'
 import { Button } from '@/components/ui/Button'

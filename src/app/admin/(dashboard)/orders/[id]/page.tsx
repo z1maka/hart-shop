@@ -19,7 +19,7 @@ import { OrderLinesEditor } from '@/features/admin/ui/OrderLinesEditor'
 import { PhoneLink } from '@/features/admin/ui/order-cells'
 import { TrackingNumberPanel } from '@/features/admin/ui/TrackingNumberPanel'
 import { WaybillPanel } from '@/features/admin/ui/WaybillPanel'
-import { trafficLabel } from '@/features/admin/ui/traffic-labels'
+import { trafficLabel } from '@/features/orders/model/traffic-labels'
 import {
   isParcelAlert,
   orderStatusClass,
