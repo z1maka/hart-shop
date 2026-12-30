@@ -139,7 +139,7 @@ export const FEED_TITLE_OVERRIDES: ReadonlyMap<string, string> = new Map([
   ],
   [
     'antyteploviziyna-kovdra-z-molle',
-    'Антитепловізійна антидронова ковдра з MOLLE',
+    'Антитепловізійна антидронова ковдра',
   ],
 ])
 

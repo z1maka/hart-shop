@@ -330,7 +330,7 @@ export const GUIDES: readonly Guide[] = [
     products: [
       { slug: 'anty-teploviziyna-nakydka-poncho-a6286', label: 'Антитепловізійне пончо, 3 шари, олива' },
       { slug: 'antydronove-poncho-z-molle-4-shary', label: 'Антидронове пончо з MOLLE, 4 шари' },
-      { slug: 'antyteploviziyna-kovdra-z-molle', label: 'Антитепловізійна ковдра з MOLLE' },
+      { slug: 'antyteploviziyna-kovdra-z-molle', label: 'Антитепловізійна ковдра' },
     ],
   },
   {
@@ -816,7 +816,7 @@ export const GUIDES: readonly Guide[] = [
       alt: 'Антитепловізійний тент, мультикам, накриває окоп, присипаний листям',
     },
     publishedAt: '2026-10-13',
-    updatedAt: '2026-12-28',
+    updatedAt: '2026-12-30',
     categorySlug: 'anti-dronovi-nakidki',
     alsoInCategories: ['antyteploviziyni-tenty'],
     sections: [
@@ -841,7 +841,7 @@ export const GUIDES: readonly Guide[] = [
       {
         heading: 'Ковдра: речі й той, хто лежить',
         paragraphs: [
-          'Ковдра на чотири шари, 1,4 кг, зі стропами MOLLE по периметру. Її накидають на себе, коли лежите чи сидите на позиції, натягують екраном спереду чи над головою або накривають нею техніку, генератор, рюкзак. За стропи ковдру кріплять до рюкзака, розвантаження чи гілок, тож вона не злітає від вітру.',
+          'Ковдра на чотири шари, 1,4 кг. Її накидають на себе, коли лежите чи сидите на позиції, натягують екраном спереду чи над головою або накривають нею техніку, генератор, рюкзак.',
         ],
       },
       {
@@ -870,7 +870,7 @@ export const GUIDES: readonly Guide[] = [
       {
         question: 'Чим антитепловізійна ковдра відрізняється від тенту?',
         answer:
-          'Ковдра має чотири шари, важить 1,4 кг і має стропи MOLLE по периметру: її накидають на себе, коли лежите на позиції, або накривають техніку, генератор, рюкзак. Тент має три шари, важить 1,2 кг і люверси з чотирьох сторін: його ставлять над позицією чи входом у бліндаж.',
+          'Ковдра має чотири шари, важить 1,4 кг: її накидають на себе, коли лежите на позиції, або накривають техніку, генератор, рюкзак. Тент має три шари, важить 1,2 кг і люверси з чотирьох сторін: його ставлять над позицією чи входом у бліндаж.',
       },
       {
         question: 'Від скількох штук діє оптова ціна?',
@@ -882,7 +882,7 @@ export const GUIDES: readonly Guide[] = [
       { slug: 'anty-teploviziyna-nakydka-poncho-multi-a-6286', label: 'Антитепловізійне пончо, 3 шари' },
       { slug: 'antyteploviziynyi-tent-250x150-multykam', label: 'Антитепловізійний тент, мультикам' },
       { slug: 'antyteploviziynyi-tent-250x150-zymovyi', label: 'Антитепловізійний тент, зимовий' },
-      { slug: 'antyteploviziyna-kovdra-z-molle', label: 'Антитепловізійна ковдра з MOLLE' },
+      { slug: 'antyteploviziyna-kovdra-z-molle', label: 'Антитепловізійна ковдра' },
     ],
   },
   {
@@ -978,7 +978,7 @@ export const GUIDES: readonly Guide[] = [
       'Обидва матеріали затримують тепло тіла тонким шаром алюмінію, тому в перші хвилини тепловізор різниці може й не показати. Вона проявляється згодом: на гілках, на згинах, після кількох годин на тілі. Нижче чим фольга відрізняється від алюмінізованого шару, з якого шиє Гарт, і як перевірити накидку перед покупкою.',
     image: {
       url: '/guides/blanket-molle.jpg',
-      alt: 'Антитепловізійна ковдра з MOLLE, мультикам, розкладена на траві',
+      alt: 'Антитепловізійна ковдра, мультикам, розкладена на траві',
     },
     publishedAt: '2026-10-23',
     updatedAt: '2026-12-28',
@@ -1053,7 +1053,7 @@ export const GUIDES: readonly Guide[] = [
     products: [
       { slug: 'anty-teploviziyna-nakydka-poncho-multi-a-6286', label: 'Антитепловізійне пончо, 3 шари' },
       { slug: 'antydronove-poncho-z-molle-4-shary', label: 'Антидронове пончо з MOLLE, 4 шари' },
-      { slug: 'antyteploviziyna-kovdra-z-molle', label: 'Антитепловізійна ковдра з MOLLE' },
+      { slug: 'antyteploviziyna-kovdra-z-molle', label: 'Антитепловізійна ковдра' },
       { slug: 'chekhol-antiteplovizor-i-antidron-dlya-starlink', label: 'Чохол на Starlink Gen 2, Gen 3, Gen 4' },
     ],
   },
