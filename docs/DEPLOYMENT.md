@@ -26,7 +26,7 @@
 | Neon | Docker Postgres | проєкт `hart-shop` (`hidden-dawn-46075367`), eu-central-1, Postgres 18 | схема + каталог, відгуки й реквізити FOX (тимчасово), без адмінів |
 | Cloudflare R2 | MinIO | бакет `hart-media` на `media.hart-shop.com` | 912 фото скопійовано з FOX |
 | Resend | Mailpit | той самий акаунт, що й FOX, домен `hart-shop.com` (eu-west-1) | домен підтверджено |
-| Vercel | `pnpm dev` | проєкт `hart-shop` у команді fox-armor, гілка `main` | env з `.env.vercel` (Production + Preview), прод працює з 12.10.2026 |
+| Vercel | `pnpm dev` | проєкт `hart-shop` у команді fox-armor, гілка `main` | env з `.env.vercel` (Production + Preview), прод працює з 12.10.2026; превʼю гілок вимкнено (`ignoreCommand` у `vercel.json`): їхній env веде на бойову базу |
 
 Значення лежать у `.env.production` (не комітиться). Порожні змінні в ньому — те, що
 чекає домену або власних акаунтів магазину: оплата, Нова Пошта, Telegram, SMS, пікселі.
