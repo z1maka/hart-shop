@@ -1,8 +1,8 @@
 import { and, desc, eq, max } from 'drizzle-orm'
 import { DeliveryNoteStatus } from '@/db/enums'
 import { deliveryNotes, orders } from '@/db/schema'
+import { takesDeliveryNote } from '@/features/invoices/model/delivery-note'
 import {
-  invoiceBlockOf,
   invoiceTotalCents,
   type InvoiceLineSnapshot,
   type InvoiceParty,
@@ -110,15 +110,14 @@ export const deliveryNoteRepository = {
 
 async function lockIssuableOrder(tx: Transaction, orderId: string): Promise<void> {
   const [order] = await tx
-    .select({ status: orders.status, paymentRoute: orders.paymentRoute })
+    .select({ status: orders.status })
     .from(orders)
     .where(eq(orders.id, orderId))
     .for('update')
     .limit(1)
   if (!order) throw new OrderNotFoundError(orderId)
 
-  const block = invoiceBlockOf(order)
-  if (block) throw new DeliveryNoteNotIssuableError(orderId, block)
+  if (!takesDeliveryNote(order.status)) throw new DeliveryNoteNotIssuableError(orderId, 'closed')
 
   const [live] = await tx
     .select({ id: deliveryNotes.id })

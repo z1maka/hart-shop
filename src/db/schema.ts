@@ -785,7 +785,7 @@ export const invoices = pgTable(
   ],
 )
 
-// A delivery note («видаткова накладна») for an order paid by transfer: what
+// A delivery note («видаткова накладна») for an order, however it is paid: what
 // was handed over, to whom and at what price. A snapshot like the invoice.
 // The number is the admin's to set — the form offers the next one — so there
 // is no sequence behind it.

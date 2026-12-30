@@ -443,13 +443,13 @@ export class DeliveryNoteNotFoundError extends AppError {
   }
 }
 
-// The same orders an invoice is for, and one live note at a time.
+// Any order still open or delivered, and one live note at a time.
 export class DeliveryNoteNotIssuableError extends AppError {
   readonly code = 'DELIVERY_NOTE_NOT_ISSUABLE'
 
   constructor(
     orderId: string,
-    readonly reason: 'not_transfer' | 'already_issued' | 'closed',
+    readonly reason: 'already_issued' | 'closed',
   ) {
     super(`Order "${orderId}" cannot get a delivery note: ${reason}`)
   }

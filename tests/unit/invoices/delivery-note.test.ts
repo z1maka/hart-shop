@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { OrderStatus } from '@/db/enums'
 import {
+  accountOfSender,
   deliveryNoteBasis,
   nextDeliveryNoteNumber,
   payeeAccounts,
+  takesDeliveryNote,
 } from '@/features/invoices/model/delivery-note'
 
 describe('nextDeliveryNoteNumber', () => {
@@ -48,5 +51,44 @@ describe('the seller on the note', () => {
 
   it('keeps an account since deleted from the shop’s list', () => {
     expect(payeeAccounts(other, [own])).toEqual([other, own])
+  })
+})
+
+describe('takesDeliveryNote', () => {
+  it('refuses only a cancelled or returned order', () => {
+    expect(takesDeliveryNote(OrderStatus.Pending)).toBe(true)
+    expect(takesDeliveryNote(OrderStatus.Delivered)).toBe(true)
+    expect(takesDeliveryNote(OrderStatus.Cancelled)).toBe(false)
+    expect(takesDeliveryNote(OrderStatus.Refunded)).toBe(false)
+  })
+})
+
+describe('accountOfSender', () => {
+  const account = (recipient: string, taxId: string, iban: string) => ({
+    name: iban,
+    recipient,
+    iban,
+    taxId,
+    bankName: 'Банк',
+    bankEdrpou: '14360570',
+  })
+  const olena = account('ФОП Тестова Олена Іванівна', '3165519160', 'UA1')
+  const olenaSecond = account('ФОП Тестова Олена Іванівна', '3165519160', 'UA2')
+  const petro = account('ФОП Тестовий Петро Іванович', '3172012013', 'UA3')
+
+  it('finds the holder whatever the word order and case', () => {
+    expect(accountOfSender('ФОП ТЕСТОВА ОЛЕНА ІВАНІВНА', [petro, olena])).toEqual(olena)
+    expect(accountOfSender('Олена Тестова', [petro, olena])).toEqual(olena)
+  })
+
+  it('takes the first of one holder’s accounts', () => {
+    expect(accountOfSender('Тестова Олена', [olena, olenaSecond])).toEqual(olena)
+  })
+
+  it('gives no answer rather than a guess', () => {
+    const namesake = account('ФОП Тестова Олена Петрівна', '1111111111', 'UA4')
+    expect(accountOfSender('Приватна особа', [olena, petro])).toBeNull()
+    expect(accountOfSender('Тестова Ірина', [olena, petro])).toBeNull()
+    expect(accountOfSender('Тестова Олена', [olena, namesake])).toBeNull()
   })
 })

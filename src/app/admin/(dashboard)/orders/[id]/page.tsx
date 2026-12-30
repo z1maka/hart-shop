@@ -237,9 +237,7 @@ async function OrderDetail({ params }: { params: PageProps<'/admin/orders/[id]'>
               transferAccountLabel={order.transferAccount?.label ?? null}
             />
           ) : null}
-          {deliveryNotes && deliveryNotes.block !== InvoiceBlock.NotTransfer ? (
-            <DeliveryNotePanel view={deliveryNotes} />
-          ) : null}
+          {deliveryNotes ? <DeliveryNotePanel view={deliveryNotes} /> : null}
           <NotificationsPanel notifications={order.notifications} />
         </aside>
       </div>
