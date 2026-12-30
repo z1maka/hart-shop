@@ -1,6 +1,6 @@
 import { TrafficSource } from '@/db/enums'
 
-// The channel a buyer came from, in the admin's language.
+// The channel a buyer came from, as the admin and the orders chat name it.
 export const TRAFFIC_SOURCE_LABELS: Record<TrafficSource, string> = {
   [TrafficSource.GoogleAds]: 'Google Ads',
   [TrafficSource.Meta]: 'Meta (реклама)',

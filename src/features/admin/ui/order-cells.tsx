@@ -1,6 +1,9 @@
 import { isParcelAlert, parcelStageLabel } from '@/features/admin/ui/order-status'
 import { destinationMark } from '@/features/admin/ui/order-destination'
-import { TRAFFIC_SOURCE_LABELS, UNKNOWN_TRAFFIC_LABEL } from '@/features/admin/ui/traffic-labels'
+import {
+  TRAFFIC_SOURCE_LABELS,
+  UNKNOWN_TRAFFIC_LABEL,
+} from '@/features/orders/model/traffic-labels'
 import type { OrderDestination } from '@/features/orders/model/destination'
 import type { OrderListRow } from '@/features/orders'
 import { ParcelStage } from '@/features/shipping/model/parcel-tracking'
