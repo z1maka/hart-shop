@@ -13,6 +13,7 @@ import { CopyBuyerLinkButton, StatusBadge } from '@/features/invoices/ui/panel-p
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Field, inputClassName } from '@/components/ui/Field'
+import { cn } from '@/lib/utils'
 
 const STATUS_LABELS = { live: 'Создана', voided: 'Аннулирована', none: 'Не создана' }
 
@@ -184,7 +185,7 @@ function IssueForm({ view, isPending, onCancel, onIssue }: IssueFormProps) {
 
   return (
     <form
-      className="grid gap-3"
+      className="grid grid-cols-1 gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         onIssue(draft)
@@ -216,7 +217,7 @@ function IssueForm({ view, isPending, onCancel, onIssue }: IssueFormProps) {
           value={draft.payeeIban}
           onChange={(event) => change('payeeIban', event.target.value)}
           required
-          className={inputClassName}
+          className={cn(inputClassName, 'w-full min-w-0 truncate')}
         >
           <option value="" disabled>
             Выберите счёт
