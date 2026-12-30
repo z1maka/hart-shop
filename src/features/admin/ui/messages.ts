@@ -100,6 +100,7 @@ const FALLBACK = 'Что-то пошло не так. Попробуйте ещ�
 // it; anything unrecognised falls back to the generic sentence.
 const FIELD_LABELS: Record<string, string> = {
   dropPrice: 'Цена дропшиппера',
+  productionCost: 'Себестоимость цеха',
   resellerId: 'Партнёр',
   resellerOrderRef: 'Номер заказа у партнёра',
   agreedPrice: 'Своя цена строки',

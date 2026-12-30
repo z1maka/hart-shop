@@ -11,6 +11,11 @@ import {
   type RequestedLine,
   type SwitchedPayment,
 } from '@/features/orders/repository/order-edit-repository'
+import {
+  productionCostRepository,
+  type ProductionCostChange,
+  type ProductionCostLine,
+} from '@/features/orders/repository/production-cost-repository'
 import { PaymentRouteUnavailableError } from '@/lib/errors'
 import { logger } from '@/lib/logger'
 import { publicUrl } from '@/lib/storage'
@@ -60,6 +65,21 @@ export const orderEditService = {
     const totals = await orderEditRepository.editLines(orderId, lines)
     logger.info('Order lines edited by admin', { orderId, editedBy, ...totals })
     return totals
+  },
+
+  async productionCosts(orderId: string): Promise<ProductionCostLine[]> {
+    return productionCostRepository.findLines(orderId)
+  },
+
+  // Open at any status: it is the workshop's own bookkeeping, and the order
+  // usually lacks it only once the parcel is collected and being settled.
+  async setProductionCosts(
+    orderId: string,
+    changes: readonly ProductionCostChange[],
+    editedBy: string,
+  ): Promise<void> {
+    await productionCostRepository.save(orderId, changes)
+    logger.info('Order production costs set by admin', { orderId, editedBy, changes })
   },
 
   async findAddableVariants(search: string, channel: SalesChannel): Promise<AddableVariant[]> {

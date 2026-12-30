@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense, type ReactNode } from 'react'
 import { DeliveryKind, NotificationStatus } from '@/db/enums'
-import { getAdminOrderView } from '@/features/admin/queries/get-admin-desk'
+import { getAdminOrderView, getOrderProductionCosts } from '@/features/admin/queries/get-admin-desk'
 import {
   NOTIFICATION_KIND_LABELS,
   NOTIFICATION_STATUS_LABELS,
@@ -13,6 +13,7 @@ import type {
   AdminOrderLine,
 } from '@/features/orders/queries/get-admin-order'
 import { OrderActionsPanel } from '@/features/admin/ui/OrderActionsPanel'
+import { ProductionCostEditor } from '@/features/admin/ui/ProductionCostEditor'
 import { PaymentRouteSwitcher } from '@/features/admin/ui/PaymentRouteSwitcher'
 import { ChatSaleMarker } from '@/features/admin/ui/ChatSaleMarker'
 import { OrderLinesEditor } from '@/features/admin/ui/OrderLinesEditor'
@@ -50,7 +51,10 @@ async function OrderDetail({ params }: { params: PageProps<'/admin/orders/[id]'>
   const order = await getAdminOrderView(id)
 
   if (!order) notFound()
-  const invoices = await getOrderInvoices(order.id, new Date())
+  const [invoices, productionCosts] = await Promise.all([
+    getOrderInvoices(order.id, new Date()),
+    getOrderProductionCosts(order.id),
+  ])
   // A number that came with a waybill issued here is managed by that waybill.
   const trackingPanel = order.waybill.documentRef ? null : (
     <TrackingNumberPanel
@@ -225,6 +229,7 @@ async function OrderDetail({ params }: { params: PageProps<'/admin/orders/[id]'>
             paymentRoute={order.paymentRoute}
           />
           {order.partner ? null : trackingPanel}
+          <ProductionCostEditor orderId={order.id} lines={productionCosts} />
           {invoices && invoices.block !== InvoiceBlock.NotTransfer ? (
             <InvoicePanel
               view={invoices}

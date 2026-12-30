@@ -34,6 +34,7 @@ import {
 } from '@/features/shipping'
 import { readAdminSession } from '@/features/admin/session-cookie'
 import { hryvniasToKopiykas } from '@/features/admin/model/product-form'
+import { typedProductionCostCents } from '@/features/admin/model/production-cost-input'
 import { actionError, actionOk, toActionError, type ActionResult } from '@/lib/action-result'
 
 const OrderStatusSchema = z.object({
@@ -245,6 +246,47 @@ export async function setOrderPrepaymentAction(input: unknown): Promise<ActionRe
   try {
     const { orderId, prepaidHryvnias } = parsed.data
     await orderShipmentService.setPrepayment(orderId, hryvniasToKopiykas(prepaidHryvnias))
+    return actionOk(null)
+  } catch (error) {
+    return toActionError(error)
+  }
+}
+
+const ORDER_LINES_MAX = 100
+
+const ProductionCostsSchema = z.object({
+  orderId: z.uuid(),
+  lines: z
+    .array(
+      z.object({
+        itemId: z.uuid(),
+        cost: z
+          .string()
+          .max(20)
+          .transform(typedProductionCostCents)
+          .refine((cents) => cents !== undefined),
+      }),
+    )
+    .min(1)
+    .max(ORDER_LINES_MAX),
+})
+
+export async function setProductionCostsAction(input: unknown): Promise<ActionResult<null>> {
+  const session = await readAdminSession()
+  if (!session) return actionError('UNAUTHORIZED', 'Sign in again.')
+
+  const parsed = ProductionCostsSchema.safeParse(input)
+  if (!parsed.success) return actionError('VALIDATION_FAILED', 'productionCost')
+
+  try {
+    await orderEditService.setProductionCosts(
+      parsed.data.orderId,
+      parsed.data.lines.map((line) => ({
+        itemId: line.itemId,
+        unitProductionCostCents: line.cost ?? null,
+      })),
+      session.email,
+    )
     return actionOk(null)
   } catch (error) {
     return toActionError(error)
