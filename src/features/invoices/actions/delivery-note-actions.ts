@@ -29,6 +29,7 @@ const IssueSchema = z.object({
     .pipe(z.number().int().min(1).max(MAX_DELIVERY_NOTE_NUMBER)),
   // Any day: a note may be made out for goods sent earlier.
   issuedOn: z.string().regex(ISO_DATE).refine(isCalendarDay, 'такой даты нет'),
+  payeeIban: z.string().trim().min(1),
   buyerName: z.string().trim().min(3).max(200),
   taxId: z
     .string()
@@ -51,11 +52,12 @@ export async function issueDeliveryNoteAction(input: unknown): Promise<ActionRes
   const parsed = IssueSchema.safeParse(input)
   if (!parsed.success) return validationFailed(parsed.error)
 
-  const { orderId, number, issuedOn, buyerName, taxId, address, phone } = parsed.data
+  const { orderId, number, issuedOn, payeeIban, buyerName, taxId, address, phone } = parsed.data
   try {
     const note = await deliveryNoteService.issue(orderId, {
       number,
       issuedOn,
+      payeeIban,
       buyer: { name: buyerName, taxId, address, phone },
     })
     return actionOk(note.number)

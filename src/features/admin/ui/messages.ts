@@ -119,6 +119,7 @@ const FIELD_LABELS: Record<string, string> = {
   validUntil: 'Действителен до',
   number: 'Номер',
   issuedOn: 'Дата',
+  payeeIban: 'Продавец',
   pickupPoint: 'Отделение',
   lines: 'Товары',
   sku: 'Артикул',

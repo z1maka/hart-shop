@@ -19,6 +19,7 @@ const STATUS_LABELS = { live: 'Создана', voided: 'Аннулирован�
 type Draft = {
   readonly number: string
   readonly issuedOn: string
+  readonly payeeIban: string
   readonly buyerName: string
   readonly taxId: string
   readonly address: string
@@ -68,6 +69,7 @@ export function DeliveryNotePanel({ view }: { readonly view: OrderDeliveryNotesV
             № {live.number} · {live.totalLabel}
           </p>
           <p className="text-[12.5px] text-muted">от {live.issuedOn}</p>
+          <p className="text-[12.5px] text-muted">Продавец: {live.sellerName}</p>
           <p className="text-[12.5px] text-muted">
             {[live.buyerName, live.buyerTaxLine].filter(Boolean).join(' · ')}
           </p>
@@ -158,6 +160,7 @@ function IssueForm({ view, isPending, onCancel, onIssue }: IssueFormProps) {
   const [draft, setDraft] = useState<Draft>({
     number: String(view.nextNumber),
     issuedOn: view.defaultIssuedOn,
+    payeeIban: view.defaultPayeeIban ?? '',
     buyerName: prefill.name,
     taxId: prefill.taxId ?? '',
     address: prefill.address ?? '',
@@ -197,6 +200,28 @@ function IssueForm({ view, isPending, onCancel, onIssue }: IssueFormProps) {
           />
         </Field>
       </div>
+      <Field label="Продавец — на чей счёт пришла оплата">
+        <select
+          value={draft.payeeIban}
+          onChange={(event) => change('payeeIban', event.target.value)}
+          required
+          className={inputClassName}
+        >
+          <option value="" disabled>
+            Выберите счёт
+          </option>
+          {view.payees.map((payee) => (
+            <option key={payee.iban} value={payee.iban}>
+              {payee.recipient} — {payee.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <p className="text-[12px] leading-relaxed text-faint">
+        {view.isPaid
+          ? 'Если деньги пришли не на счёт из заказа, выберите тот, на который пришли.'
+          : 'Оплата по заказу ещё не отмечена. Если деньги придут на другой счёт, накладную нужно будет аннулировать и создать заново.'}
+      </p>
       <Field label="Покупатель — как в накладной">
         <input
           value={draft.buyerName}

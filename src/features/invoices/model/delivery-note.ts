@@ -1,3 +1,5 @@
+import { COMPANY } from '@/config/company'
+import { isAccountHeldBy, type BankAccountDraft } from '@/config/requisites'
 import { dottedDate } from '@/features/invoices/model/invoice'
 
 // A delivery note («видаткова накладна») is made out for the orders an
@@ -25,4 +27,20 @@ export function deliveryNoteBasis(input: {
     return `Рахунок на оплату № ${input.invoice.number} від ${dottedDate(input.invoice.issuedOn)}`
   }
   return input.orderReference ? `Замовлення ${input.orderReference}` : null
+}
+
+// The accounts the money for an order may have come to: the one the order was
+// told to pay to first, then the rest of the shop's.
+export function payeeAccounts(
+  orderAccount: BankAccountDraft | null,
+  shopAccounts: readonly BankAccountDraft[],
+): BankAccountDraft[] {
+  if (!orderAccount) return [...shopAccounts]
+  return [orderAccount, ...shopAccounts.filter((account) => account.iban !== orderAccount.iban)]
+}
+
+// The address on record is one ФОП's own. Another payee's is not kept, and a
+// paper must not print a stranger's address under their name.
+export function sellerAddressLines(account: BankAccountDraft): readonly string[] {
+  return isAccountHeldBy(account, COMPANY.taxId) ? COMPANY.addressLines : []
 }
