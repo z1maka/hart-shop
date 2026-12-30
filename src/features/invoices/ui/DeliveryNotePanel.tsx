@@ -26,7 +26,7 @@ type Draft = {
   readonly phone: string
 }
 
-// The delivery note of an order paid by transfer: made out here, printed from
+// The delivery note of an order, however it is paid: made out here, printed from
 // its own page, voided when it no longer matches.
 export function DeliveryNotePanel({ view }: { readonly view: OrderDeliveryNotesView }) {
   const router = useRouter()
@@ -94,16 +94,16 @@ export function DeliveryNotePanel({ view }: { readonly view: OrderDeliveryNotesV
         </div>
       ) : null}
 
-      {!live && view.block ? (
+      {!live && !view.canIssue ? (
         <p className="text-[12.5px] text-muted">
           Заказ отменён или возвращён — накладная ему не нужна.
         </p>
       ) : null}
 
-      {!live && !view.block && !isFormOpen ? (
+      {!live && view.canIssue && !isFormOpen ? (
         <div className="grid gap-2.5">
           <p className="text-[12.5px] leading-relaxed text-muted">
-            Товары и сумма берутся из заказа, покупатель — из счёта, если он выставлен.
+            Товары и сумма берутся из заказа, покупатель — из счёта, а если его нет, из заказа.
           </p>
           <Button onClick={() => setIsFormOpen(true)}>Создать накладную</Button>
         </div>
@@ -146,6 +146,17 @@ export function DeliveryNotePanel({ view }: { readonly view: OrderDeliveryNotesV
       ) : null}
     </section>
   )
+}
+
+function payeeHint({ cabinetSender, defaultPayeeIban }: OrderDeliveryNotesView): string {
+  if (cabinetSender) {
+    return defaultPayeeIban
+      ? `Наложенный платёж идёт через кабинет «${cabinetSender}», подставлен счёт этого ФОП. Если деньги пришли другому, выберите его.`
+      : `Наложенный платёж идёт через кабинет «${cabinetSender}». Счёта на это имя в списке нет — выберите, кому пришла оплата.`
+  }
+  return defaultPayeeIban
+    ? 'Подставлен счёт из заказа. Если деньги пришли на другой, выберите его.'
+    : 'По заказу не видно, какому ФОП пришла оплата, — выберите его.'
 }
 
 type IssueFormProps = {
@@ -217,11 +228,22 @@ function IssueForm({ view, isPending, onCancel, onIssue }: IssueFormProps) {
           ))}
         </select>
       </Field>
-      <p className="text-[12px] leading-relaxed text-faint">
-        {view.isPaid
-          ? 'Если деньги пришли не на счёт из заказа, выберите тот, на который пришли.'
-          : 'Оплата по заказу ещё не отмечена. Если деньги придут на другой счёт, накладную нужно будет аннулировать и создать заново.'}
-      </p>
+      <div className="grid gap-1 text-[12px] leading-relaxed text-faint">
+        <p>{payeeHint(view)}</p>
+        {view.isPaid ? null : (
+          <p>
+            Оплата по заказу ещё не отмечена. Если деньги придут другому ФОП, накладную нужно будет
+            аннулировать и создать заново.
+          </p>
+        )}
+        <p>
+          Нужного ФОП нет в списке? Добавьте его счёт в{' '}
+          <Link href="/admin/settings/requisites/" className="font-semibold text-ink underline">
+            Настройки → Реквизиты
+          </Link>
+          .
+        </p>
+      </div>
       <Field label="Покупатель — как в накладной">
         <input
           value={draft.buyerName}

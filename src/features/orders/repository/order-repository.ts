@@ -55,6 +55,8 @@ import { type OrderStatusFilter, statusMatchOf } from '@/features/orders/model/s
 import { ParcelStage } from '@/features/shipping/model/parcel-tracking'
 import type { ShippingAddress } from '@/db/schema'
 
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
 export type { ShippingAddress }
 import { db } from '@/lib/db'
 import { escapeLikePattern } from '@/lib/sql'
@@ -381,17 +383,11 @@ export const orderRepository = {
   },
 
   async markCancelledByNumber(orderNumber: string): Promise<void> {
-    await db
-      .update(orders)
-      .set({ status: OrderStatus.Cancelled, updatedAt: new Date() })
-      .where(and(eq(orders.orderNumber, orderNumber), eq(orders.status, OrderStatus.Pending)))
+    await cancelPending(eq(orders.orderNumber, orderNumber))
   },
 
   async markCancelled(orderId: string): Promise<void> {
-    await db
-      .update(orders)
-      .set({ status: OrderStatus.Cancelled, updatedAt: new Date() })
-      .where(and(eq(orders.id, orderId), eq(orders.status, OrderStatus.Pending)))
+    await cancelPending(eq(orders.id, orderId))
   },
 
   async findById(orderId: string): Promise<OrderRow | null> {
@@ -503,15 +499,7 @@ export const orderRepository = {
           .where(and(eq(invoices.orderId, orderId), eq(invoices.status, InvoiceStatus.Issued)))
       }
       if (voided.deliveryNote) {
-        await tx
-          .update(deliveryNotes)
-          .set({ status: DeliveryNoteStatus.Void })
-          .where(
-            and(
-              eq(deliveryNotes.orderId, orderId),
-              eq(deliveryNotes.status, DeliveryNoteStatus.Issued),
-            ),
-          )
+        await voidLiveDeliveryNote(tx, orderId)
       }
     })
   },
@@ -1086,6 +1074,27 @@ function shelfCondition(shelf: OrderShelf): SQL {
 
 // The first move to Delivered is the moment the buyer collected the parcel;
 // the settlements with the workshop go by it, so a later write keeps it.
+// A payment that fell through: the order goes, and its delivery note with it.
+async function cancelPending(which: SQL): Promise<void> {
+  await db.transaction(async (tx) => {
+    const [cancelled] = await tx
+      .update(orders)
+      .set({ status: OrderStatus.Cancelled, updatedAt: new Date() })
+      .where(and(which, eq(orders.status, OrderStatus.Pending)))
+      .returning({ id: orders.id })
+    if (cancelled) await voidLiveDeliveryNote(tx, cancelled.id)
+  })
+}
+
+async function voidLiveDeliveryNote(tx: Transaction, orderId: string): Promise<void> {
+  await tx
+    .update(deliveryNotes)
+    .set({ status: DeliveryNoteStatus.Void })
+    .where(
+      and(eq(deliveryNotes.orderId, orderId), eq(deliveryNotes.status, DeliveryNoteStatus.Issued)),
+    )
+}
+
 function collectedAtOf(status: OrderStatus | null | undefined): { deliveredAt?: SQL } {
   if (status !== OrderStatus.Delivered) return {}
   return { deliveredAt: sql`coalesce(${orders.deliveredAt}, now())` }

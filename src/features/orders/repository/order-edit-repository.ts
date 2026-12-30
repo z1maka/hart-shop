@@ -175,9 +175,8 @@ export const orderEditRepository = {
 
       const isLeavingTransfer = order.paymentRoute === PaymentRoute.BankTransfer
       const voidedInvoiceNumber = isLeavingTransfer ? await voidLiveInvoice(tx, orderId) : null
-      const voidedDeliveryNoteNumber = isLeavingTransfer
-        ? await voidLiveDeliveryNote(tx, orderId)
-        : null
+      // The money now comes another way, maybe to another ФОП.
+      const voidedDeliveryNoteNumber = await voidLiveDeliveryNote(tx, orderId)
       return {
         from: order.paymentRoute,
         to: change.to,
