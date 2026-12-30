@@ -435,6 +435,34 @@ export class InvoiceNotIssuableError extends AppError {
   }
 }
 
+export class DeliveryNoteNotFoundError extends AppError {
+  readonly code = 'DELIVERY_NOTE_NOT_FOUND'
+
+  constructor(reference: string) {
+    super(`Delivery note "${reference}" was not found`)
+  }
+}
+
+// The same orders an invoice is for, and one live note at a time.
+export class DeliveryNoteNotIssuableError extends AppError {
+  readonly code = 'DELIVERY_NOTE_NOT_ISSUABLE'
+
+  constructor(
+    orderId: string,
+    readonly reason: 'not_transfer' | 'already_issued' | 'closed',
+  ) {
+    super(`Order "${orderId}" cannot get a delivery note: ${reason}`)
+  }
+}
+
+export class DeliveryNoteNumberTakenError extends AppError {
+  readonly code = 'DELIVERY_NOTE_NUMBER_TAKEN'
+
+  constructor(number: number) {
+    super(`Delivery note number ${number} is already taken`)
+  }
+}
+
 export class SettlementNotFoundError extends AppError {
   readonly code = 'SETTLEMENT_NOT_FOUND'
 

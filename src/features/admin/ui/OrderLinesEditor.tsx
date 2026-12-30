@@ -23,6 +23,7 @@ type OrderLinesEditorProps = {
   readonly editBlock: OrderEditBlock | null
   // The live invoice the edit would void; null when there is none.
   readonly liveInvoiceNumber: number | null
+  readonly liveDeliveryNoteNumber: number | null
 }
 
 type DraftLine = {
@@ -65,6 +66,7 @@ export function OrderLinesEditor({
   lines,
   editBlock,
   liveInvoiceNumber,
+  liveDeliveryNoteNumber,
 }: OrderLinesEditorProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
@@ -78,8 +80,11 @@ export function OrderLinesEditor({
     const voided = outcome.voidedInvoiceNumber
       ? ` Счёт № ${outcome.voidedInvoiceNumber} аннулирован — выставьте новый.`
       : ''
+    const voidedNote = outcome.voidedDeliveryNoteNumber
+      ? ` Видаткова накладная № ${outcome.voidedDeliveryNoteNumber} аннулирована — создайте новую.`
+      : ''
     setNotice(
-      `Состав сохранён. Итого: ${moneyLabel(outcome.previousTotalCents)} → ${moneyLabel(outcome.totalCents)}.${voided}`,
+      `Состав сохранён. Итого: ${moneyLabel(outcome.previousTotalCents)} → ${moneyLabel(outcome.totalCents)}.${voided}${voidedNote}`,
     )
   }
 
@@ -92,6 +97,7 @@ export function OrderLinesEditor({
           channel={channel}
           lines={lines}
           liveInvoiceNumber={liveInvoiceNumber}
+          liveDeliveryNoteNumber={liveDeliveryNoteNumber}
           onSaved={saved}
           onCancel={() => setIsOpen(false)}
         />
@@ -116,6 +122,7 @@ type LinesFormProps = {
   readonly channel: SalesChannel
   readonly lines: readonly AdminOrderLine[]
   readonly liveInvoiceNumber: number | null
+  readonly liveDeliveryNoteNumber: number | null
   readonly onSaved: (outcome: OrderLinesEditOutcome) => void
   readonly onCancel: () => void
 }
@@ -125,6 +132,7 @@ function LinesForm({
   channel,
   lines,
   liveInvoiceNumber,
+  liveDeliveryNoteNumber,
   onSaved,
   onCancel,
 }: LinesFormProps) {
@@ -204,6 +212,12 @@ function LinesForm({
         <p className="rounded-control border border-alert-edge bg-alert-soft px-3 py-2 text-[12.5px] leading-relaxed text-alert">
           По заказу выставлен счёт № {liveInvoiceNumber}. Если сохранить новый состав, счёт будет
           аннулирован, а новый получит следующий номер — его нужно будет отправить заново.
+        </p>
+      ) : null}
+      {liveDeliveryNoteNumber ? (
+        <p className="rounded-control border border-alert-edge bg-alert-soft px-3 py-2 text-[12.5px] leading-relaxed text-alert">
+          Видаткова накладная № {liveDeliveryNoteNumber} тоже будет аннулирована — после сохранения
+          создайте новую.
         </p>
       ) : null}
       {error ? <p className="text-[13px] text-alert">{error}</p> : null}

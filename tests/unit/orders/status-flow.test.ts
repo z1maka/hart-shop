@@ -5,6 +5,7 @@ import {
   canTransition,
   packsWithTrackingNumber,
   recordsPayment,
+  voidsLiveDeliveryNote,
   voidsLiveInvoice,
 } from '@/features/orders/model/status-flow'
 
@@ -49,6 +50,13 @@ describe('order status flow', () => {
     expect(recordsPayment(PaymentRoute.BankTransfer, OrderStatus.Delivered)).toBe(false)
     expect(recordsPayment(PaymentRoute.CashOnDelivery, OrderStatus.Delivered)).toBe(true)
     expect(recordsPayment(PaymentRoute.CashOnDelivery, OrderStatus.Shipped)).toBe(false)
+  })
+
+  it('voids the delivery note of goods that never left', () => {
+    expect(voidsLiveDeliveryNote(OrderStatus.Paid, OrderStatus.Cancelled)).toBe(true)
+    expect(voidsLiveDeliveryNote(OrderStatus.Packed, OrderStatus.Refunded)).toBe(true)
+    expect(voidsLiveDeliveryNote(OrderStatus.Delivered, OrderStatus.Refunded)).toBe(false)
+    expect(voidsLiveDeliveryNote(OrderStatus.Packed, OrderStatus.Shipped)).toBe(false)
   })
 
   it('voids the invoice of an order cancelled before it was paid', () => {

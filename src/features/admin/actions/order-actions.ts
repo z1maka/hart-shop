@@ -495,6 +495,7 @@ const PaymentSwitchSchema = z.object({
 
 export type PaymentSwitchOutcome = {
   readonly voidedInvoiceNumber: number | null
+  readonly voidedDeliveryNoteNumber: number | null
 }
 
 export async function switchOrderPaymentAction(
@@ -509,7 +510,10 @@ export async function switchOrderPaymentAction(
   try {
     const { orderId, paymentRoute } = parsed.data
     const switched = await orderEditService.switchPaymentRoute(orderId, paymentRoute, session.email)
-    return actionOk({ voidedInvoiceNumber: switched.voidedInvoiceNumber })
+    return actionOk({
+      voidedInvoiceNumber: switched.voidedInvoiceNumber,
+      voidedDeliveryNoteNumber: switched.voidedDeliveryNoteNumber,
+    })
   } catch (error) {
     return toActionError(error)
   }
@@ -539,6 +543,7 @@ export type OrderLinesEditOutcome = {
   readonly previousTotalCents: number
   readonly totalCents: number
   readonly voidedInvoiceNumber: number | null
+  readonly voidedDeliveryNoteNumber: number | null
 }
 
 export async function editOrderLinesAction(
@@ -566,6 +571,7 @@ export async function editOrderLinesAction(
       previousTotalCents: totals.previousTotalCents,
       totalCents: totals.totalCents,
       voidedInvoiceNumber: totals.voidedInvoiceNumber,
+      voidedDeliveryNoteNumber: totals.voidedDeliveryNoteNumber,
     })
   } catch (error) {
     return toActionError(error)

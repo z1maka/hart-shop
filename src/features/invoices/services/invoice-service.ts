@@ -71,7 +71,7 @@ export const invoiceService = {
 
 // The account the order was told to pay to; an order from before accounts
 // were copied onto orders pays to the active one.
-async function sellerOf(order: OrderRow): Promise<InvoiceSeller> {
+export async function sellerOf(order: OrderRow): Promise<InvoiceSeller> {
   const account: BankAccountDraft | null =
     parseRequisitesSnapshot(order.bankRequisites) ?? (await bankAccountService.active())
   if (!account) throw new PaymentRouteUnavailableError(order.paymentRoute)

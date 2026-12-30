@@ -28,7 +28,8 @@ import {
   paymentMethodLabel,
 } from '@/features/admin/ui/order-status'
 import type { AdminParcelView, AdminPartnerView } from '@/features/orders'
-import { getOrderInvoices, InvoiceBlock } from '@/features/invoices'
+import { getOrderDeliveryNotes, getOrderInvoices, InvoiceBlock } from '@/features/invoices'
+import { DeliveryNotePanel } from '@/features/invoices/ui/DeliveryNotePanel'
 import { InvoicePanel } from '@/features/invoices/ui/InvoicePanel'
 import { cn } from '@/lib/utils'
 
@@ -50,7 +51,11 @@ async function OrderDetail({ params }: { params: PageProps<'/admin/orders/[id]'>
   const order = await getAdminOrderView(id)
 
   if (!order) notFound()
-  const invoices = await getOrderInvoices(order.id, new Date())
+  const now = new Date()
+  const [invoices, deliveryNotes] = await Promise.all([
+    getOrderInvoices(order.id, now),
+    getOrderDeliveryNotes(order.id, now),
+  ])
   // A number that came with a waybill issued here is managed by that waybill.
   const trackingPanel = order.waybill.documentRef ? null : (
     <TrackingNumberPanel
@@ -165,6 +170,7 @@ async function OrderDetail({ params }: { params: PageProps<'/admin/orders/[id]'>
               lines={order.lines}
               editBlock={order.editBlock}
               liveInvoiceNumber={invoices?.live?.number ?? null}
+              liveDeliveryNoteNumber={deliveryNotes?.live?.number ?? null}
             />
           </section>
 
@@ -230,6 +236,9 @@ async function OrderDetail({ params }: { params: PageProps<'/admin/orders/[id]'>
               view={invoices}
               transferAccountLabel={order.transferAccount?.label ?? null}
             />
+          ) : null}
+          {deliveryNotes && deliveryNotes.block !== InvoiceBlock.NotTransfer ? (
+            <DeliveryNotePanel view={deliveryNotes} />
           ) : null}
           <NotificationsPanel notifications={order.notifications} />
         </aside>

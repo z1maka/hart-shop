@@ -7,10 +7,10 @@ import { errorText } from '@/features/admin/ui/messages'
 import { issueInvoiceAction, voidInvoiceAction } from '@/features/invoices/actions/invoice-actions'
 import { InvoiceBlock, type InvoiceParty } from '@/features/invoices/model/invoice'
 import type { OrderInvoicesView } from '@/features/invoices/queries/get-order-invoices'
+import { CopyBuyerLinkButton, StatusBadge } from '@/features/invoices/ui/panel-parts'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Field, inputClassName } from '@/components/ui/Field'
-import { cn } from '@/lib/utils'
 
 type InvoicePanelProps = {
   readonly view: OrderInvoicesView
@@ -25,6 +25,8 @@ type Draft = {
   readonly phone: string
   readonly validUntil: string
 }
+
+const STATUS_LABELS = { live: 'Выставлен', voided: 'Аннулирован', none: 'Не выставлен' }
 
 const BLOCK_HINTS: Record<InvoiceBlock, string> = {
   [InvoiceBlock.NotTransfer]: '',
@@ -61,7 +63,11 @@ export function InvoicePanel({ view, transferAccountLabel }: InvoicePanelProps) 
     <section className="rounded-card border border-subtle bg-surface p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-[14px] font-semibold text-ink">Счёт на оплату</h2>
-        <StatusBadge isLive={live !== null} hasVoided={view.voided.length > 0} />
+        <StatusBadge
+          isLive={live !== null}
+          hasVoided={view.voided.length > 0}
+          labels={STATUS_LABELS}
+        />
       </div>
       {transferAccountLabel ? (
         <p className="mb-3 text-[12.5px] leading-relaxed text-muted">
@@ -159,30 +165,6 @@ export function InvoicePanel({ view, transferAccountLabel }: InvoicePanelProps) 
   )
 }
 
-function StatusBadge({
-  isLive,
-  hasVoided,
-}: {
-  readonly isLive: boolean
-  readonly hasVoided: boolean
-}) {
-  return (
-    <span
-      className={cn(
-        'rounded-pill px-2.5 py-1 text-[11px] font-semibold',
-        isLive ? 'bg-accent-tint text-accent-hover' : 'bg-hover text-muted',
-      )}
-    >
-      {statusLabel(isLive, hasVoided)}
-    </span>
-  )
-}
-
-function statusLabel(isLive: boolean, hasVoided: boolean): string {
-  if (isLive) return 'Выставлен'
-  return hasVoided ? 'Аннулирован' : 'Не выставлен'
-}
-
 type IssueFormProps = {
   readonly prefill: InvoiceParty
   readonly defaultValidUntil: string
@@ -271,29 +253,5 @@ function IssueForm({ prefill, defaultValidUntil, isPending, onCancel, onIssue }:
         </Button>
       </div>
     </form>
-  )
-}
-
-const COPIED_NOTE_MS = 2500
-
-// The buyer's link goes to the clipboard; where the browser refuses that,
-// the link opens in a new tab to be copied from the address bar.
-function CopyBuyerLinkButton({ link }: { readonly link: string }) {
-  const [isCopied, setIsCopied] = useState(false)
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link)
-      setIsCopied(true)
-      window.setTimeout(() => setIsCopied(false), COPIED_NOTE_MS)
-    } catch {
-      window.open(link, '_blank', 'noopener')
-    }
-  }
-
-  return (
-    <Button variant="secondary" size="sm" onClick={copy}>
-      {isCopied ? 'Ссылка скопирована' : 'Ссылка для покупателя'}
-    </Button>
   )
 }

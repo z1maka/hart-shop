@@ -50,6 +50,15 @@ export function voidsLiveInvoice(next: OrderStatus, paidAt: Date | null): boolea
   return next === OrderStatus.Cancelled && paidAt === null
 }
 
+// Goods that never left the shop were not handed over, so an order cancelled,
+// or refunded before it shipped, takes its delivery note with it. A parcel
+// that came back later was handed over once, and that note stays.
+export function voidsLiveDeliveryNote(from: OrderStatus, next: OrderStatus): boolean {
+  if (next === OrderStatus.Cancelled) return true
+
+  return next === OrderStatus.Refunded && (from === OrderStatus.Paid || from === OrderStatus.Packed)
+}
+
 // COD money changes hands at the door: reaching Delivered is the payment.
 // Every other route records payment only on an explicit move to Paid.
 export function recordsPayment(route: PaymentRoute, next: OrderStatus): boolean {
