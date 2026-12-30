@@ -1,5 +1,4 @@
-import { COMPANY } from '@/config/company'
-import { isAccountHeldBy, type BankAccountDraft } from '@/config/requisites'
+import type { BankAccountDraft } from '@/config/requisites'
 import { dottedDate } from '@/features/invoices/model/invoice'
 
 // A delivery note («видаткова накладна») is made out for the orders an
@@ -37,10 +36,4 @@ export function payeeAccounts(
 ): BankAccountDraft[] {
   if (!orderAccount) return [...shopAccounts]
   return [orderAccount, ...shopAccounts.filter((account) => account.iban !== orderAccount.iban)]
-}
-
-// The address on record is one ФОП's own. Another payee's is not kept, and a
-// paper must not print a stranger's address under their name.
-export function sellerAddressLines(account: BankAccountDraft): readonly string[] {
-  return isAccountHeldBy(account, COMPANY.taxId) ? COMPANY.addressLines : []
 }

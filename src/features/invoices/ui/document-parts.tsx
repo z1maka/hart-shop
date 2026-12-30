@@ -47,9 +47,7 @@ export function SellerParty({ seller }: { readonly seller: SellerView }) {
     <Party label="Постачальник">
       <b>{seller.name}</b>
       <span>РНОКПП {seller.taxId}</span>
-      {seller.addressLines.length > 0 ? (
-        <span>Адреса: {seller.addressLines.join(', ')}</span>
-      ) : null}
+      <span>Адреса: {seller.addressLines.join(', ')}</span>
       <span>
         IBAN <span className="font-mono text-[10px] tracking-[0.02em]">{seller.ibanGrouped}</span>
       </span>

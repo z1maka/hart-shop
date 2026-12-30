@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { COMPANY } from '@/config/company'
 import {
   deliveryNoteBasis,
   nextDeliveryNoteNumber,
   payeeAccounts,
-  sellerAddressLines,
 } from '@/features/invoices/model/delivery-note'
 
 describe('nextDeliveryNoteNumber', () => {
@@ -40,7 +38,7 @@ describe('the seller on the note', () => {
     bankName: 'Банк',
     bankEdrpou: '14360570',
   })
-  const own = account('UA1', COMPANY.taxId)
+  const own = account('UA1', '3172012013')
   const other = account('UA2', '3165519160')
 
   it('offers the order’s account first and once, then the shop’s others', () => {
@@ -50,10 +48,5 @@ describe('the seller on the note', () => {
 
   it('keeps an account since deleted from the shop’s list', () => {
     expect(payeeAccounts(other, [own])).toEqual([other, own])
-  })
-
-  it('prints the address only for the ФОП it belongs to', () => {
-    expect(sellerAddressLines(own)).toEqual(COMPANY.addressLines)
-    expect(sellerAddressLines(other)).toEqual([])
   })
 })

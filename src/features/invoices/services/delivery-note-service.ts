@@ -6,7 +6,6 @@ import {
   deliveryNoteBasis,
   nextDeliveryNoteNumber,
   payeeAccounts,
-  sellerAddressLines,
 } from '@/features/invoices/model/delivery-note'
 import {
   invoiceOrderReference,
@@ -86,12 +85,14 @@ export const deliveryNoteService = {
   },
 }
 
+// Every ФОП of the shop is at the one address and on the single tax without VAT
+// (owner, 30.12.2026).
 function sellerFrom(account: BankAccountDraft): InvoiceSeller {
   const requisites = requisitesView(account)
   return {
     name: requisites.recipient,
     taxId: requisites.taxId,
-    addressLines: sellerAddressLines(account),
+    addressLines: [...COMPANY.addressLines],
     phone: COMPANY.phone,
     email: COMPANY.email,
     iban: requisites.iban,
